@@ -47,7 +47,7 @@ export function Assignment({
                         ' — ' +
                         player(g.black) +
                         (g.attempt && g.attempt > 1 ? ' · Переигровка ' + (g.attempt - 1) : '') +
-                        (g.id === suggested?.id ? ' · Рекомендуется' : ''),
+                        (g.id === suggested?.id ? '' : ''),
                 }))}
             />
             {g ? (

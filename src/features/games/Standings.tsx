@@ -27,7 +27,7 @@ export function Standings({
       <table aria-label="Турнирная таблица">
         <thead>
           <tr>
-            {['Место', 'Игрок', 'И', 'В', 'Н', 'П', 'Очки'].map((h) => (
+            {['', 'Игрок', 'T', 'W', 'D', 'L', 'Очки'].map((h) => (
               <th key={h} scope="col">
                 {h}
               </th>
@@ -50,7 +50,7 @@ export function Standings({
           ))}
         </tbody>
       </table>
-      <small>И — партии, В — победы, Н — ничьи, П — поражения.</small>
+      <small>T — сыгранные партии, W — победы, D — ничьи, L — поражения.</small>
     </div>
   )
 }

@@ -78,7 +78,7 @@ export function TournamentDetail() {
                     <TournamentStatusBadge status={t.status} />
                 </div>
                 <p>
-                    {systemNames[t.system]} система · Участников {t.participants.length} · Досок {t.boards}
+                    {systemNames[t.system]} система · Участников: {t.participants.length} · Досок: {t.boards}
                 </p>
                 {staged && (
                     <strong>
@@ -99,7 +99,7 @@ export function TournamentDetail() {
                     </div>
                     <progress aria-label="Прогресс турнира" max={total} value={progress} />
                     <small>
-                        {t.system === 'knockout' ? 'Осталось встреч ' : 'Осталось партий '}
+                        {t.system === 'knockout' ? 'Осталось встреч: ' : 'Осталось партий: '}
                         {total - progress}
                     </small>
                 </div>
@@ -142,7 +142,7 @@ export function TournamentDetail() {
                                                 <Grid2X2 size={18} />
                                                 Доска {board}
                                             </h3>
-                                            <span className="badge" data-tone={g ? 'info' : 'success'}>
+                                            <span className="badge" data-tone={g ? 'success' : 'info'}>
                                                 {g ? 'В процессе' : 'Свободна'}
                                             </span>
                                         </div>
@@ -222,7 +222,7 @@ export function TournamentDetail() {
             {!done && (
                 <Panel>
                     <details>
-                        <summary>Оставшиеся пары · {remaining.length}</summary>
+                        <summary>Оставшиеся пары: {remaining.length}</summary>
                         {remaining.map((g) => (
                             <div className="list-row" key={g.id}>
                                 {player(g.white)} — {player(g.black)}
@@ -231,7 +231,7 @@ export function TournamentDetail() {
                     </details>
                 </Panel>
             )}
-            <Panel title={'Результаты партий · ' + completed.length}>
+            <Panel title={'Результаты партий: ' + completed.length}>
                 {completed.length ? (
                     completed.map((g) => (
                         <div key={g.id} className="list-row">

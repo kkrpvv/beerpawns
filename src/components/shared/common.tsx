@@ -11,9 +11,9 @@ import { displayDate } from '@/lib/utils'
 import type { Tournament } from '@/domain/models'
 
 const tournamentBadges = {
-    draft: { label: 'Черновик', tone: 'neutral' },
-    active: { label: 'В процессе', tone: 'info' },
-    finished: { label: 'Завершен', tone: 'success' },
+    draft: { label: 'Ожидание', tone: 'archived' },
+    active: { label: 'В процессе', tone: 'success' },
+    finished: { label: 'Завершен', tone: 'neutral' },
 } as const
 
 export function TournamentStatusBadge({ status }: { status: Tournament['status'] }) {

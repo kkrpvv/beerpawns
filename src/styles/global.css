@@ -82,8 +82,13 @@ summary {
     min-width: 42px;
 }
 
+[data-slot='button'][data-size='default'] {
+    padding-block-end: 2px;
+}
+
 [data-slot='button'][data-size='default'] > svg {
-    transform: translateY(1px);
+    /* Keep the icon centered while the extra bottom padding raises the label. */
+    margin-block-start: 2px;
 }
 
 a {
@@ -513,7 +518,7 @@ input:not([type='checkbox'], [type='radio']) {
 }
 
 .pair {
-    padding: 12px;
+    padding: 12px 16px 12px 16px;
     background: var(--muted);
     border-radius: var(--radius);
 }
