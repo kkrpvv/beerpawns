@@ -83,12 +83,12 @@ summary {
 }
 
 [data-slot='button'][data-size='default'] {
-    padding-block-end: 2px;
+    padding-block-end: 1px;
 }
 
 [data-slot='button'][data-size='default'] > svg {
     /* Keep the icon centered while the extra bottom padding raises the label. */
-    margin-block-start: 2px;
+    margin-block-start: 1px;
 }
 
 a {
@@ -129,6 +129,8 @@ small {
 
 small {
     font-size: 0.84rem;
+    font-weight: 400;
+    line-height: 1.5;
     display: block;
 }
 
@@ -219,6 +221,14 @@ main {
     flex-wrap: wrap;
 }
 
+.heading-line:has(> .badge) {
+    flex-wrap: nowrap;
+}
+
+.heading-line > .badge {
+    flex-shrink: 0;
+}
+
 .page-head {
     margin: 0 0 0.35rem;
 }
@@ -261,7 +271,7 @@ main {
     display: grid;
     align-content: start;
     gap: 6px;
-    padding: clamp(0.65rem, 2.5vw, 1.35rem);
+    padding: 10px 0px;
 }
 
 .metric svg,
@@ -394,11 +404,18 @@ label [data-slot='input'] {
 [data-slot='input'],
 .select-trigger {
     min-height: var(--field-height);
-    transition-property: color, background-color, border-color;
+    background: var(--muted);
+    border: 0;
+    font: 550 16px/1.5 var(--font-ui);
+    transition-property: color, background-color;
 }
 
-:is([data-slot='input'], .select-trigger):focus {
-    border-color: var(--field-focus-color, var(--ring));
+[data-slot='input']::placeholder {
+    font-weight: 400;
+}
+
+[data-slot='input']:focus,
+[data-slot='input'][aria-invalid='true'] {
     outline: 2px solid var(--field-focus-color, var(--ring));
     outline-offset: -2px;
     box-shadow: none;
@@ -409,23 +426,19 @@ label [data-slot='input'] {
 }
 
 input:not([type='checkbox'], [type='radio']) {
-    font-size: 16px;
     min-width: 0;
     max-width: 100%;
 }
 
 .select-trigger {
     width: 100%;
-    border: 1px solid var(--input);
     border-radius: var(--radius);
     padding: 0px 16px 0px 16px;
-    background: var(--card);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
     text-align: left;
-    font-size: 16px;
     color: var(--foreground);
 }
 
@@ -458,9 +471,8 @@ input:not([type='checkbox'], [type='radio']) {
     width: var(--radix-select-trigger-width);
     max-height: min(45dvh, var(--radix-select-content-available-height));
     overflow: hidden;
-    border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--card);
+    background: var(--muted);
     color: var(--foreground);
 }
 
@@ -470,17 +482,19 @@ input:not([type='checkbox'], [type='radio']) {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 12px;
+    padding: 8px 16px;
+    font-weight: 550;
     cursor: pointer;
 }
 
-.select-option[data-highlighted] {
-    background: var(--accent);
+:is(.select-trigger, .select-option):focus {
     outline: none;
 }
 
-.select-option[data-state='checked'] {
-    font-weight: 600;
+@media (hover: hover) {
+    .select-option[data-state='unchecked']:hover {
+        background: var(--accent);
+    }
 }
 
 .form-grid,
@@ -511,8 +525,7 @@ input:not([type='checkbox'], [type='radio']) {
 
     .form-grid input[type='date']::-webkit-date-and-time-value {
         margin: 0;
-        /* Center the value in one line spanning the field inside its two 1px borders. */
-        line-height: calc(var(--field-height) - 2px);
+        line-height: var(--field-height);
         text-align: start;
     }
 }
@@ -525,10 +538,6 @@ input:not([type='checkbox'], [type='radio']) {
 
 .pair span {
     font-weight: 600;
-}
-
-.pair small {
-    font-weight: 400;
 }
 
 .search {

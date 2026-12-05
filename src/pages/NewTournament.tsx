@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserRoundPlus } from 'lucide-react'
 import { useClub } from '@/app/data'
@@ -14,6 +14,7 @@ import { systemNames, maxSwissRounds, type Draft } from '@/domain/models'
 export function NewTournament() {
     const { players } = useClub()
     const navigate = useNavigate()
+    const roundsHintId = useId()
     const [name, setName] = useState('')
     const [date, setDate] = useState(localDate)
     const [boards, setBoards] = useState('1')
@@ -83,23 +84,27 @@ export function NewTournament() {
                         }))}
                     />
                     {system === 'swiss' && (
-                        <label>
-                            Число туров
-                            <Input
-                                type="number"
-                                inputMode="numeric"
-                                min={1}
-                                max={Math.max(1, maxSwissRounds(selected.length))}
-                                step={1}
-                                required
-                                value={swissRounds}
-                                onChange={(e) => setRounds(e.target.value)}
-                            />
-                            <small>
+                        <>
+                            <label>
+                                Число туров
+                                <Input
+                                    className="block"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={1}
+                                    max={Math.max(1, maxSwissRounds(selected.length))}
+                                    step={1}
+                                    required
+                                    aria-describedby={roundsHintId}
+                                    value={swissRounds}
+                                    onChange={(e) => setRounds(e.target.value)}
+                                />
+                            </label>
+                            <small id={roundsHintId}>
                                 Пары следующего тура зависят от набранных очков. При пропуске тура участник получает
                                 1 очко.
                             </small>
-                        </label>
+                        </>
                     )}
                     {system === 'knockout' && (
                         <small>
@@ -107,10 +112,10 @@ export function NewTournament() {
                         </small>
                     )}
                 </Panel>
-                <Panel title={'Участники · ' + selected.length}>
+                <Panel title={'Участники: ' + selected.length}>
                     <Input
                         aria-label="Поиск"
-                        placeholder="Поиск"
+                        placeholder="Поиск..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />

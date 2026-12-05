@@ -42,7 +42,7 @@ export function Players() {
           <Search size={18} />
           <Input
             aria-label="Поиск"
-            placeholder="Поиск"
+            placeholder="Поиск..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -88,14 +88,16 @@ export function Profile() {
     .sort((a, b) => b.date.localeCompare(a.date))
   return (
     <>
-      <Header title={p.name} back={{ to: '/players', label: 'Назад' }} />
-      <Panel>
-        <div className="line">
-          <h2>Карточка игрока</h2>
+      <Header
+        title={p.name}
+        back={{ to: '/players', label: 'Назад' }}
+        action={
           <span className="badge" data-tone={p.archived ? 'archived' : 'success'}>
             {p.archived ? 'В архиве' : 'Активен'}
           </span>
-        </div>
+        }
+      />
+      <Panel>
         <div className="actions">
           <Button variant="muted" onClick={() => setModal('edit')}>
             <Pencil />
@@ -103,7 +105,7 @@ export function Profile() {
           </Button>
           <Button variant="ghost" onClick={() => setModal('archive')}>
             {p.archived ? <Undo2 /> : <Archive />}
-            {p.archived ? 'Восстановить' : 'В архив'}
+            {p.archived ? 'Восстановить' : 'Архивировать'}
           </Button>
         </div>
       </Panel>

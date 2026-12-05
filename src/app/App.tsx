@@ -114,6 +114,7 @@ function Shell() {
                     style: {
                         borderRadius: 'var(--toast-radius)',
                         background: 'var(--muted)',
+                        border: 'none',
                         boxShadow: 'none',
                     },
                 }}
