@@ -18,6 +18,7 @@ export const draftSchema = z.object({
     boards: z.number().int().positive(),
     system: z.enum(['round-robin', 'swiss', 'knockout']),
     swissRounds: z.number().int().positive().optional(),
+    playoffForFirst: z.literal(true).optional(),
 })
 export const tournamentSchema = draftSchema.extend({
     id,
@@ -27,6 +28,7 @@ export const tournamentSchema = draftSchema.extend({
     finishedAt: instant.nullable(),
 })
 export const gameSchema = z.object({
+    playoffGame: z.number().int().positive().optional(),
     round: z.number().int().positive().optional(),
     slot: z.number().int().nonnegative().optional(),
     attempt: z.number().int().positive().optional(),
@@ -71,6 +73,10 @@ export function validateDraft(input: Draft) {
         'Участники не должны повторяться.',
     )
     requireRule(draftSchema.safeParse(input).success, 'Проверьте параметры турнира.')
+    requireRule(
+        !input.playoffForFirst || input.system === 'round-robin',
+        'Плей-офф за первое место доступен в круговой системе.',
+    )
     if (input.system === 'swiss') {
         requireRule(
             input.swissRounds && input.swissRounds <= maxSwissRounds(input.participants.length),

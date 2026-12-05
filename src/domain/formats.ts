@@ -1,6 +1,7 @@
 import { type Game, type Tournament, requireRule } from './models'
 import { readyToFinish, roundRobin } from './tournament'
 import { swissPairs } from './swiss'
+import { playoffDecision, playoffGames, playoffLeaders } from './roundRobinPlayoff'
 
 export function roundCount(t: Tournament) {
   return t.system === 'swiss' ? t.swissRounds! : Math.ceil(Math.log2(t.participants.length))
@@ -9,9 +10,9 @@ export function currentRound(games: Game[]) {
   return games.reduce((max, g) => Math.max(max, g.round ?? 0), 0)
 }
 export function isComplete(t: Tournament, games: Game[]) {
-  return (
-    readyToFinish(games) && (t.system === 'round-robin' || currentRound(games) === roundCount(t))
-  )
+  if (!readyToFinish(games)) return false
+  if (t.system !== 'round-robin') return currentRound(games) === roundCount(t)
+  return !playoffLeaders(t, games).length || Boolean(playoffDecision(playoffGames(games)))
 }
 export function makeGame(
   t: Tournament,

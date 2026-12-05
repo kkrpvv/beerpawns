@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ChevronRight, Flag, Grid2X2, Play, Pencil } from 'lucide-react'
 import { useClub } from '@/app/data'
-import { advanceRound, beginTournament, changeGame, finishTournament } from '@/db/actions'
+import {
+    advanceRound,
+    beginFirstPlacePlayoff,
+    beginTournament,
+    changeGame,
+    finishTournament,
+} from '@/db/actions'
 import { eligible, readyToFinish } from '@/domain/tournament'
 import { suggest } from '@/domain/schedule'
 import { Confirm, Header, Panel, TournamentStatusBadge, ErrorText } from '@/components/shared/common'
@@ -11,12 +17,15 @@ import { Assignment, ResultSheet, scores } from '@/features/games/GameSheets'
 import { Standings } from '@/features/games/Standings'
 import { Rounds } from '@/features/games/Rounds'
 import { currentRound, isComplete, roundCount, stageName, winner } from '@/domain/formats'
+import { playoffDecision, playoffGames, playoffLeaders } from '@/domain/roundRobinPlayoff'
 import { Button } from '@/components/ui/button'
 import { displayDate } from '@/lib/utils'
 import { systemNames, type Game } from '@/domain/models'
 
 type Modal =
-    { type: 'assign'; board: number } | { type: 'result' | 'cancel'; game: Game } | { type: 'finish' }
+    | { type: 'assign'; board: number }
+    | { type: 'result' | 'cancel'; game: Game }
+    | { type: 'finish' | 'playoff' }
 export function TournamentDetail() {
     const { id } = useParams()
     const { tournaments, games: all, players } = useClub()
@@ -27,8 +36,11 @@ export function TournamentDetail() {
     if (!t)
         return <Header title="Турнир не найден" back={{ to: '/tournaments', label: 'Назад' }} />
     const games = all.filter((g) => g.tournamentId === id)
+    const series = playoffGames(games)
+    const regular = games.filter((g) => !g.playoffGame)
+    const playoffPair = series.length ? [] : playoffLeaders(t, games)
     const running = games.filter((g) => g.status === 'active')
-    const completed = games.filter((g) => g.status === 'finished')
+    const completed = regular.filter((g) => g.status === 'finished')
     const remaining = games.filter((g) => g.status === 'planned')
     const busy = new Set(all.filter((g) => g.status === 'active').flatMap((g) => [g.white, g.black]))
     const available = eligible(games).filter((g) => !busy.has(g.white) && !busy.has(g.black))
@@ -49,13 +61,13 @@ export function TournamentDetail() {
             ? Math.floor(t.participants.length / 2) * roundCount(t)
             : t.system === 'knockout'
                 ? t.participants.length - 1
-                : games.length
+                : regular.length
     const progress =
         t.system === 'knockout' ? games.filter((g) => winner(g)).length : completed.length
     const champion =
         t.system === 'knockout' && isComplete(t, games)
             ? winner(stage.find((g) => winner(g)))
-            : undefined
+            : playoffDecision(series)?.winner
     const done = t.status === 'finished'
     const back = done
         ? { to: '/history', label: 'К истории' }
@@ -92,7 +104,7 @@ export function TournamentDetail() {
                 )}
                 <div>
                     <div className="line">
-                        <strong>{t.system === 'knockout' ? 'Завершено встреч' : 'Прогресс турнира'}</strong>
+                        <strong>{t.system === 'knockout' ? 'Завершено встреч' : series.length ? 'Основной этап' : 'Прогресс турнира'}</strong>
                         <span>
                             {progress} / {total}
                         </span>
@@ -126,6 +138,12 @@ export function TournamentDetail() {
                         Завершить турнир
                     </Button>
                 )}
+                {t.status === 'active' && playoffPair.length > 0 && (
+                    <Button onClick={() => setModal({ type: 'playoff' })}>
+                        <Play />
+                        Начать плей-офф за 1-е место
+                    </Button>
+                )}
                 <ErrorText text={action.error} />
             </Panel>
             {t.status === 'active' && (
@@ -143,7 +161,7 @@ export function TournamentDetail() {
                                                 Доска {board}
                                             </h3>
                                             <span className="badge" data-tone={g ? 'success' : 'info'}>
-                                                {g ? 'В процессе' : 'Свободна'}
+                                                {g?.playoffGame ? 'Плей-офф' : g ? 'В процессе' : 'Свободна'}
                                             </span>
                                         </div>
                                         {g ? (
@@ -209,7 +227,7 @@ export function TournamentDetail() {
                                 .filter(
                                     (id) =>
                                         !busy.has(id) &&
-                                        (!staged || remaining.some((g) => g.white === id || g.black === id)),
+                                        (!(staged || series.length) || remaining.some((g) => g.white === id || g.black === id)),
                                 )
                                 .map(player)
                                 .join(', ') || 'Нет ожидающих игроков.'}
@@ -219,7 +237,34 @@ export function TournamentDetail() {
             )}
             {staged && <Rounds t={t} games={games} player={player} />}
             <Panel title={done ? 'Итоговая таблица' : 'Турнирная таблица'}>{table}</Panel>
-            {!done && (
+            {series.length > 0 && (
+                <Panel title="Плей-офф за 1-е место">
+                    {series.map((g) => (
+                        <div className="list-row" key={g.id}>
+                            <div className="grow">
+                                <strong>{player(g.white)} — {player(g.black)}</strong>
+                                <small>
+                                    Партия {g.playoffGame} · {g.board ? 'Доска ' + g.board : 'Ожидает назначения'}
+                                </small>
+                            </div>
+                            {g.result && (
+                                <>
+                                    <b>{scores[g.result]}</b>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label="Исправить результат партии плей-офф"
+                                        onClick={() => setModal({ type: 'result', game: g })}
+                                    >
+                                        <Pencil />
+                                    </Button>
+                                </>
+                            )}
+                        </div>
+                    ))}
+                </Panel>
+            )}
+            {!done && !series.length && (
                 <Panel>
                     <details>
                         <summary className="disclosure-summary">
@@ -287,6 +332,20 @@ export function TournamentDetail() {
                     label="Отменить запуск"
                     close={close}
                     task={() => changeGame(modal.game, 'cancel')}
+                />
+            )}
+            {modal?.type === 'playoff' && (
+                <Confirm
+                    title="Начать плей-офф?"
+                    description={
+                        <>
+                            <p>{playoffPair.map(player).join(' — ')}</p>
+                            <p>Две партии со сменой цветов. При счете 1:1 игра продолжится до первой победы.</p>
+                        </>
+                    }
+                    label="Подтвердить плей-офф"
+                    close={close}
+                    task={() => beginFirstPlacePlayoff(t.id)}
                 />
             )}
             {modal?.type === 'finish' && (

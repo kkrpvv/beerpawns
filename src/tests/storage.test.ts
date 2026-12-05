@@ -90,7 +90,7 @@ it('архивирует без потери истории и проверяе�
 })
 
 const corruptions: [string, (data: Backup) => unknown][] = [
-    ['версия', (data) => ({ ...data, formatVersion: 3 })],
+    ['версия', (data) => ({ ...data, formatVersion: 4 })],
     ['тип поля', (data) => ({ ...data, players: [{ ...data.players[0], archived: 'false' }] })],
     ['обязательные поля', (data) => ({ ...data, tournaments: [{}] })],
     ['дубли ID', (data) => ({ ...data, players: [...data.players, data.players[0]] })],

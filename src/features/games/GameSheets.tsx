@@ -31,6 +31,7 @@ export function Assignment({
     const [swap, setSwap] = useState(false)
     const action = useAction()
     const g = options.find((g) => g.id === id)
+    const swapped = swap && !g?.playoffGame
     return (
         <Sheet title={'Доска ' + board} close={close}>
             <SelectField
@@ -46,8 +47,8 @@ export function Assignment({
                         player(g.white) +
                         ' — ' +
                         player(g.black) +
-                        (g.attempt && g.attempt > 1 ? ' · Переигровка ' + (g.attempt - 1) : '') +
-                        (g.id === suggested?.id ? '' : ''),
+                        (g.playoffGame ? ' · Плей-офф, партия ' + g.playoffGame
+                            : g.attempt && g.attempt > 1 ? ' · Переигровка ' + (g.attempt - 1) : ''),
                 }))}
             />
             {g ? (
@@ -55,22 +56,24 @@ export function Assignment({
                     <div className="pair">
                         <span>
                             <small>Белые</small>
-                            {player(swap ? g.black : g.white)}
+                            {player(swapped ? g.black : g.white)}
                         </span>
                         <span>
                             <small>Черные</small>
-                            {player(swap ? g.white : g.black)}
+                            {player(swapped ? g.white : g.black)}
                         </span>
                     </div>
-                    <Button variant="muted" onClick={() => setSwap((v) => !v)}>
-                        <ArrowDownUp />
-                        Поменять цвета
-                    </Button>
+                    {!g.playoffGame && (
+                        <Button variant="muted" onClick={() => setSwap((v) => !v)}>
+                            <ArrowDownUp />
+                            Поменять цвета
+                        </Button>
+                    )}
                     <Button
                         disabled={action.busy}
                         onClick={async () => {
                             if (
-                                await action.run(() => assign(g.tournamentId, g.id, board, swap), 'Партия начата')
+                                await action.run(() => assign(g.tournamentId, g.id, board, swapped), 'Партия начата')
                             )
                                 close()
                         }}

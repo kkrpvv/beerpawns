@@ -2,22 +2,56 @@ import { requireRule, type Game, type Tournament } from './models'
 import { bracketSeats, currentRound, roundCount } from './formats'
 import { readyToFinish } from './tournament'
 import { swissByes, validateSwissCalendar } from './swiss'
+import {
+  firstPlayoffGame,
+  nextPlayoffGame,
+  playoffDecision,
+  playoffGames,
+} from './roundRobinPlayoff'
 
 export function validateSchedule(t: Tournament, games: Game[]) {
   const valid = (condition: unknown) =>
     requireRule(condition, 'Расписание не соответствует системе турнира.')
+  const playoff = playoffGames(games)
+  const regular = games.filter((game) => game.playoffGame === undefined)
   if (t.system !== 'knockout') {
     valid(
-      new Set(games.map((g) => JSON.stringify([g.white, g.black].sort()))).size === games.length,
+      new Set(regular.map((g) => JSON.stringify([g.white, g.black].sort()))).size ===
+        regular.length,
     )
   }
   if (t.system === 'round-robin') {
     valid(
       games.every((g) => g.round === undefined && g.slot === undefined && g.attempt === undefined),
     )
-    valid(games.length === (t.participants.length * (t.participants.length - 1)) / 2)
+    valid(regular.length === (t.participants.length * (t.participants.length - 1)) / 2)
+    if (playoff.length) {
+      valid(t.status !== 'draft')
+      let expected = firstPlayoffGame({ ...t, status: 'active' }, regular)
+      const lastMainResult = regular.reduce(
+        (latest, g) => (g.finishedAt && g.finishedAt > latest ? g.finishedAt : latest),
+        '',
+      )
+      playoff.forEach((g, index) => {
+        valid(
+          g.id === expected.id &&
+            g.playoffGame === expected.playoffGame &&
+            g.white === expected.white &&
+            g.black === expected.black,
+        )
+        const previous = playoff[index - 1]
+        valid(!previous || previous.status === 'finished')
+        valid(!g.startedAt || g.startedAt >= (previous?.finishedAt ?? lastMainResult))
+        expected = nextPlayoffGame(g)
+      })
+      const decision = playoffDecision(playoff)
+      valid(
+        decision ? decision.gamesPlayed === playoff.length : playoff.at(-1)!.status !== 'finished',
+      )
+    }
     return
   }
+  valid(!playoff.length)
   const last = currentRound(games)
   valid(last >= 1 && last <= roundCount(t) && (t.status !== 'draft' || last === 1))
   valid(

@@ -58,6 +58,7 @@ export function startGame(
     game && game.tournamentId === t.id && game.white !== game.black,
     'Партия или один из игроков уже недоступны.',
   )
+  requireRule(!game.playoffGame || !swap, 'В плей-офф цвета чередуются автоматически.')
   return {
     ...game,
     white: swap ? game.black : game.white,

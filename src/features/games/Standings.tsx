@@ -2,6 +2,7 @@ import type { Game, Tournament } from '@/domain/models'
 import { knockoutPlaces } from '@/domain/formats'
 import { swissByes } from '@/domain/swiss'
 import { standings } from '@/domain/tournament'
+import { roundRobinStandings } from '@/domain/roundRobinPlayoff'
 
 export function Standings({
   tournament,
@@ -12,11 +13,13 @@ export function Standings({
   games: Game[]
   player: (id: string) => string
 }) {
-  const rows = standings(
-    tournament.participants,
-    games,
-    tournament.status === 'draft' ? [] : swissByes(tournament, games),
-  )
+  const rows = tournament.system === 'round-robin'
+    ? roundRobinStandings(tournament, games)
+    : standings(
+        tournament.participants,
+        games,
+        tournament.status === 'draft' ? [] : swissByes(tournament, games),
+      )
   if (tournament.system === 'knockout') {
     const places = knockoutPlaces(tournament, games)
     for (const row of rows) row.place = places.get(row.id)!

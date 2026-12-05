@@ -11,12 +11,12 @@ import { isComplete } from '@/domain/formats'
 import { validateSchedule } from '@/domain/validateSchedule'
 
 const schema = z.object({
-    formatVersion: z.union([z.literal(1), z.literal(2)]),
+    formatVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     exportedAt: z.iso.datetime(),
     players: z.array(playerSchema),
     tournaments: z.array(tournamentSchema),
     games: z.array(gameSchema),
-    // Keep the field in versions 1 and 2 for compatibility with older exports.
+    // Keep the field for compatibility with older exports.
     settings: z.array(z.object({ key: z.string().min(1), value: z.string() })),
 })
 export type Backup = z.infer<typeof schema>
@@ -29,8 +29,13 @@ export function validateBackup(input: unknown): Backup {
     requireRule(parsed.success, 'Неверный формат, версия или поля резервной копии.')
     const data = parsed.data
     requireRule(
-        data.formatVersion === 2 || data.tournaments.every((t) => t.system === 'round-robin'),
+        data.formatVersion >= 2 || data.tournaments.every((t) => t.system === 'round-robin'),
         'Для этого турнира требуется формат копии 2.',
+    )
+    requireRule(
+        data.formatVersion === 3 ||
+            (data.tournaments.every((t) => !t.playoffForFirst) && data.games.every((g) => !g.playoffGame)),
+        'Для плей-офф за первое место требуется формат копии 3.',
     )
     for (const table of [data.players, data.tournaments, data.games])
         unique(table.map((row) => row.id))
@@ -106,7 +111,13 @@ export function validateBackup(input: unknown): Backup {
 }
 
 export async function exportBackup(database: ClubDatabase = db): Promise<Backup> {
-    return { formatVersion: 2, exportedAt: new Date().toISOString(), settings: [], ...(await readClub(database)) }
+    const data = await readClub(database)
+    return {
+        formatVersion: data.tournaments.some((tournament) => tournament.playoffForFirst) ? 3 : 2,
+        exportedAt: new Date().toISOString(),
+        settings: [],
+        ...data,
+    }
 }
 
 export async function restoreBackup(input: unknown, database: ClubDatabase = db) {

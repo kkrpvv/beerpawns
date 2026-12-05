@@ -9,6 +9,13 @@ import {
 } from '@/domain/models'
 import { cancelGame, recordResult, startGame } from '@/domain/tournament'
 import { currentRound, generateRound, isComplete, makeGame, winner } from '@/domain/formats'
+import {
+    firstPlayoffGame,
+    nextPlayoffGame,
+    playoffDecision,
+    playoffGames,
+    playoffLeaders,
+} from '@/domain/roundRobinPlayoff'
 import { newId } from '@/lib/utils'
 
 const now = () => new Date().toISOString()
@@ -88,6 +95,44 @@ export async function changeGame(expected: Game, result: Result | 'cancel') {
         const updated = result === 'cancel' ? cancelGame(game) : recordResult(game, result, now())
         const t = await db.tournaments.get(game.tournamentId)
         requireRule(t, 'Турнир не найден.')
+        if (t.playoffForFirst && result !== 'cancel' && result !== game.result) {
+            const games = (await db.games.where({ tournamentId: t.id }).toArray()).map(
+                (entry) => (entry.id === game.id ? updated : entry),
+            )
+            const series = playoffGames(games)
+            if (game.playoffGame) {
+                const decision = playoffDecision(series)
+                requireRule(
+                    t.status !== 'finished' || decision,
+                    'Турнир завершен. Для этого результата понадобится еще одна партия плей-офф.',
+                )
+                if (decision) {
+                    const extra = series.slice(decision.gamesPlayed)
+                    requireRule(
+                        extra.every((entry) => entry.status === 'planned'),
+                        'Следующая партия плей-офф уже началась. Изменение результата сделало бы ее лишней.',
+                    )
+                    await db.games.bulkDelete(extra.map((entry) => entry.id))
+                } else {
+                    const last = series.at(-1)!
+                    if (last.status === 'finished') await db.games.add(nextPlayoffGame(last))
+                }
+            } else {
+                const leaders = playoffLeaders(t, games)
+                const first = series[0]
+                if (first) {
+                    requireRule(
+                        leaders.includes(first.white) && leaders.includes(first.black),
+                        'Изменение результата поменяло бы состав уже сформированного плей-офф.',
+                    )
+                } else {
+                    requireRule(
+                        t.status !== 'finished' || !leaders.length,
+                        'Турнир завершен. Для этого результата потребуется плей-офф.',
+                    )
+                }
+            }
+        }
         if (t.system === 'knockout' && result !== 'cancel' && result !== game.result) {
             const round = game.round!,
                 slot = game.slot!,
@@ -126,6 +171,15 @@ export async function changeGame(expected: Game, result: Result | 'cancel') {
             }
         }
         await db.games.put(updated)
+    })
+}
+
+export async function beginFirstPlacePlayoff(id: string) {
+    return db.transaction('rw', db.tournaments, db.games, async () => {
+        const tournament = await db.tournaments.get(id)
+        requireRule(tournament, 'Турнир не найден.')
+        const games = await db.games.where({ tournamentId: id }).toArray()
+        await db.games.add(firstPlayoffGame(tournament, games))
     })
 }
 

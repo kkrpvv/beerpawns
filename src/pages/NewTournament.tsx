@@ -15,11 +15,13 @@ export function NewTournament() {
     const { players } = useClub()
     const navigate = useNavigate()
     const roundsHintId = useId()
+    const playoffHintId = useId()
     const [name, setName] = useState('')
     const [date, setDate] = useState(localDate)
     const [boards, setBoards] = useState('1')
     const [selected, setSelected] = useState<string[]>([])
     const [system, setSystem] = useState<Draft['system']>('round-robin')
+    const [playoffForFirst, setPlayoffForFirst] = useState(false)
     const [rounds, setRounds] = useState<string | null>(null)
     const swissRounds =
         rounds ?? String(Math.max(1, Math.ceil(Math.log2(Math.max(2, selected.length)))))
@@ -41,6 +43,7 @@ export function NewTournament() {
                             participants: selected,
                             system,
                             ...(system === 'swiss' ? { swissRounds: Number(swissRounds) } : {}),
+                            ...(system === 'round-robin' && playoffForFirst ? { playoffForFirst: true } : {}),
                         })
                         navigate('/tournaments/' + id, { replace: true })
                     }, 'Черновик турнира создан')
@@ -83,6 +86,23 @@ export function NewTournament() {
                             label: systemNames[value],
                         }))}
                     />
+                    {system === 'round-robin' && (
+                        <div className="-mt-2">
+                            <label className="check-row">
+                                <input
+                                    type="checkbox"
+                                    checked={playoffForFirst}
+                                    onChange={(e) => setPlayoffForFirst(e.target.checked)}
+                                    aria-describedby={playoffHintId}
+                                />
+                                Плей-офф за 1-е место
+                            </label>
+                            <small className="mt-1" id={playoffHintId}>
+                                При равенстве ровно двух лидеров они сыграют две короткие партии со сменой цветов.
+                                При счете 1:1 игра продолжится до первой победы.
+                            </small>
+                        </div>
+                    )}
                     {system === 'swiss' && (
                         <>
                             <label>
