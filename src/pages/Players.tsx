@@ -97,7 +97,7 @@ export function Profile() {
           </span>
         </div>
         <div className="actions">
-          <Button variant="outline" onClick={() => setModal('edit')}>
+          <Button variant="muted" onClick={() => setModal('edit')}>
             <Pencil />
             Изменить имя
           </Button>

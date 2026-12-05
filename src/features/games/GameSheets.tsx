@@ -62,7 +62,7 @@ export function Assignment({
                             {player(swap ? g.white : g.black)}
                         </span>
                     </div>
-                    <Button variant="outline" onClick={() => setSwap((v) => !v)}>
+                    <Button variant="muted" onClick={() => setSwap((v) => !v)}>
                         <ArrowDownUp />
                         Поменять цвета
                     </Button>

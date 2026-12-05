@@ -109,7 +109,14 @@ function Shell() {
             </main>
             <Toaster
                 position="top-center"
-                toastOptions={{ duration: 2500, style: { borderRadius: 'var(--toast-radius)' } }}
+                toastOptions={{
+                    duration: 2500,
+                    style: {
+                        borderRadius: 'var(--toast-radius)',
+                        background: 'var(--muted)',
+                        boxShadow: 'none',
+                    },
+                }}
             />
         </div>
     )

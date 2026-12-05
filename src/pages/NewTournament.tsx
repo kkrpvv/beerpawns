@@ -138,7 +138,7 @@ export function NewTournament() {
                             ))}
                     </div>
                     <small>Для турнира нужны хотя бы два игрока.</small>
-                    <Button type="button" variant="outline" onClick={() => setAdding(true)}>
+                    <Button type="button" variant="muted" onClick={() => setAdding(true)}>
                         <UserRoundPlus />
                         Добавить нового игрока
                     </Button>

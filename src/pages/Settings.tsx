@@ -34,14 +34,18 @@ export function Settings() {
                     </p>
                     <div className="actions">
                         <Button
-                            variant="outline"
+                            variant="muted"
                             disabled={action.busy}
                             onClick={() => void action.run(download, 'Файл подготовлен')}
                         >
                             <Download />
                             Экспорт JSON
                         </Button>
-                        <Button variant="outline" disabled={action.busy} onClick={() => file.current?.click()}>
+                        <Button
+                            variant="muted"
+                            disabled={action.busy}
+                            onClick={() => file.current?.click()}
+                        >
                             <Upload />
                             Импорт JSON
                         </Button>

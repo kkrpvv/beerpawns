@@ -171,7 +171,7 @@ export function TournamentDetail() {
                                                 </div>
                                             </>
                                         ) : available.length ? (
-                                            <Button variant="outline" onClick={() => setModal({ type: 'assign', board })}>
+                                            <Button variant="muted" onClick={() => setModal({ type: 'assign', board })}>
                                                 <Play />
                                                 Назначить партию
                                             </Button>
@@ -187,14 +187,14 @@ export function TournamentDetail() {
                         {t.boards > pageSize && (
                             <div className="actions">
                                 <Button
-                                    variant="outline"
+                                    variant="muted"
                                     disabled={!boardPage}
                                     onClick={() => setBoardPage((v) => v - 1)}
                                 >
                                     Предыдущие доски
                                 </Button>
                                 <Button
-                                    variant="outline"
+                                    variant="muted"
                                     disabled={(boardPage + 1) * pageSize >= t.boards}
                                     onClick={() => setBoardPage((v) => v + 1)}
                                 >

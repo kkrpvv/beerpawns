@@ -131,7 +131,7 @@ export function Confirm({
                 >
                     {label}
                 </Button>
-                <Button variant="outline" onClick={close}>
+                <Button variant="muted" onClick={close}>
                     Отмена
                 </Button>
             </div>

@@ -9,7 +9,7 @@
     --primary-foreground: #fff;
     --secondary: #ebebe9;
     --secondary-foreground: var(--foreground);
-    --muted: #f3f3f1;
+    --muted: #F7F7F7;
     --muted-foreground: #60605e;
     --accent: #e7e7e4;
     --accent-foreground: var(--foreground);
@@ -321,7 +321,7 @@ main {
     display: inline-block;
     background: var(--muted);
     color: var(--muted-foreground);
-    padding: 3px 8px;
+    padding: 4px 10px;
     border-radius: 15px;
     font-size: 0.77rem;
     white-space: nowrap;
