@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { Flag, Grid2X2, Play, Pencil } from 'lucide-react'
+import { ChevronRight, Flag, Grid2X2, Play, Pencil } from 'lucide-react'
 import { useClub } from '@/app/data'
 import { advanceRound, beginTournament, changeGame, finishTournament } from '@/db/actions'
 import { eligible, readyToFinish } from '@/domain/tournament'
@@ -222,7 +222,10 @@ export function TournamentDetail() {
             {!done && (
                 <Panel>
                     <details>
-                        <summary>Оставшиеся пары: {remaining.length}</summary>
+                        <summary className="disclosure-summary">
+                            Оставшиеся пары: {remaining.length}
+                            <ChevronRight size={17} aria-hidden="true" />
+                        </summary>
                         {remaining.map((g) => (
                             <div className="list-row" key={g.id}>
                                 {player(g.white)} — {player(g.black)}
@@ -231,7 +234,7 @@ export function TournamentDetail() {
                     </details>
                 </Panel>
             )}
-            <Panel title={'Результаты партий: ' + completed.length}>
+            <Panel title={'Сыгранные партии: ' + completed.length}>
                 {completed.length ? (
                     completed.map((g) => (
                         <div key={g.id} className="list-row">

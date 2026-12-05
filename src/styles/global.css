@@ -623,6 +623,26 @@ summary {
     font-weight: 600;
 }
 
+.disclosure-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    list-style: none;
+}
+
+.disclosure-summary::-webkit-details-marker {
+    display: none;
+}
+
+.disclosure-summary > svg {
+    flex-shrink: 0;
+}
+
+details[open] > .disclosure-summary > svg {
+    transform: rotate(90deg);
+}
+
 progress {
     accent-color: var(--primary);
     width: 100%;
