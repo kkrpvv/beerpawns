@@ -152,7 +152,7 @@ export function TournamentDetail() {
                                                         {player(g.white)}
                                                     </span>
                                                     <span>
-                                                        <small>Чёрные</small>
+                                                        <small>Черные</small>
                                                         {player(g.black)}
                                                     </span>
                                                 </div>
@@ -240,7 +240,7 @@ export function TournamentDetail() {
                                 <small>
                                     {staged && stageName(t, g.round!) + ' · '}
                                     {g.attempt && g.attempt > 1 ? 'Переигровка · ' : ''}Доска {g.board} · Белые /
-                                    чёрные
+                                    черные
                                 </small>
                             </div>
                             <b>{scores[g.result!]}</b>
@@ -255,7 +255,7 @@ export function TournamentDetail() {
                         </div>
                     ))
                 ) : (
-                    <p>Завершённых партий пока нет.</p>
+                    <p>Завершенных партий пока нет.</p>
                 )}
             </Panel>
             {modal?.type === 'assign' && (
@@ -278,7 +278,7 @@ export function TournamentDetail() {
             {modal?.type === 'cancel' && (
                 <Confirm
                     title="Отменить запуск партии?"
-                    description="Доска и оба игрока освободятся. Пара вернётся в список оставшихся."
+                    description="Доска и оба игрока освободятся. Пара вернется в список оставшихся."
                     label="Отменить запуск"
                     close={close}
                     task={() => changeGame(modal.game, 'cancel')}

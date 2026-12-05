@@ -17,8 +17,10 @@
     --border: #dededb;
     --input: #cececa;
     --ring: #777773;
-    --radius: 1.25rem;
+    --radius: 1.4rem;
     --space: 1rem;
+    --spacing: 0.25rem;
+    --field-height: 42px;
     --panel-space: clamp(1rem, 3vw, 1.5rem);
     --font-ui: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color-scheme: light;
@@ -77,6 +79,14 @@ button,
 summary {
     min-height: 42px;
     min-width: 42px;
+}
+
+[data-slot='button'][data-size='default'] {
+    padding-block: 7px 9px;
+}
+
+[data-slot='button'][data-size='default'] > svg {
+    transform: translateY(1px);
 }
 
 a {
@@ -154,14 +164,16 @@ small {
 
 .nav-item {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
     min-height: 48px;
     color: var(--muted-foreground);
     font-size: 0.72rem;
     border-radius: var(--radius);
+}
+
+.nav-label {
+    display: none;
 }
 
 .nav-item.selected {
@@ -174,7 +186,7 @@ main {
     max-width: 1100px;
     width: 100%;
     margin: auto;
-    padding: calc(1.4rem + env(safe-area-inset-top)) var(--space) calc(5.5rem + env(safe-area-inset-bottom));
+    padding: calc(2.1rem + env(safe-area-inset-top)) var(--space) calc(5.5rem + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: var(--space);
@@ -208,7 +220,8 @@ main {
 .back {
     display: inline-flex;
     align-items: center;
-    min-height: 42px;
+    min-height: 16px;
+    margin-bottom: 16px;
     gap: 7px;
     color: var(--muted-foreground);
     font-size: 0.88rem;
@@ -268,8 +281,11 @@ main {
 }
 
 .segments button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: var(--radius);
-    padding: 0 10px;
+    padding: 0 16px;
     font-size: 0.85rem;
     color: var(--muted-foreground);
     font-weight: 500;
@@ -330,6 +346,7 @@ main {
     background: var(--muted);
     border-radius: 60px;
     font-size: 1rem;
+    font-weight: bolder;
 }
 
 .stack {
@@ -352,6 +369,24 @@ label [data-slot='input'] {
     margin-top: 5px;
 }
 
+[data-slot='input'],
+.select-trigger,
+.date-trigger {
+    min-height: var(--field-height);
+    transition-property: color, background-color, border-color;
+}
+
+:is([data-slot='input'], .select-trigger, .date-trigger):focus {
+    border-color: var(--field-focus-color, var(--ring));
+    outline: 2px solid var(--field-focus-color, var(--ring));
+    outline-offset: -2px;
+    box-shadow: none;
+}
+
+[data-slot='input'][aria-invalid='true'] {
+    --field-focus-color: var(--destructive);
+}
+
 input:not([type='checkbox'], [type='radio']) {
     font-size: 16px;
     min-width: 0;
@@ -360,10 +395,9 @@ input:not([type='checkbox'], [type='radio']) {
 
 .select-trigger {
     width: 100%;
-    min-height: 42px;
     border: 1px solid var(--input);
     border-radius: var(--radius);
-    padding: 5px 9px;
+    padding: 0px 16px 0px 16px;
     background: var(--card);
     display: flex;
     justify-content: space-between;
@@ -378,6 +412,13 @@ input:not([type='checkbox'], [type='radio']) {
     display: grid;
     min-width: 0;
     gap: 5px;
+}
+
+.select-trigger > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .select-trigger svg {
@@ -416,12 +457,10 @@ input:not([type='checkbox'], [type='radio']) {
 
 .date-trigger {
     min-width: 0;
-    min-height: 42px;
     width: 100%;
     justify-content: space-between;
     padding-inline: 10px;
     text-align: left;
-    white-space: normal;
     font-size: 1rem;
     font-weight: 400;
 }
@@ -532,12 +571,17 @@ input:not([type='checkbox'], [type='radio']) {
 .search svg {
     position: absolute;
     left: 13px;
-    top: 14px;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--muted-foreground);
+    pointer-events: none;
 }
 
 .search input {
+    display: block;
+    padding-block: 3px 5px;
     padding-left: 40px;
+    line-height: 1.25;
 }
 
 .check-list {
@@ -696,11 +740,14 @@ progress::-webkit-progress-value {
     }
 
     .nav-item {
-        flex-direction: row;
         justify-content: flex-start;
         padding: 0 14px;
         gap: 12px;
         font-size: 0.92rem;
+    }
+
+    .nav-label {
+        display: inline;
     }
 
     main {
@@ -741,7 +788,7 @@ progress::-webkit-progress-value {
 
 @media (max-width: 359px) {
     .segments button {
-        padding: 0 7px;
+        padding-inline: 7px;
     }
 
     .form-grid {

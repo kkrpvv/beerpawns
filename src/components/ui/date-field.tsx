@@ -22,7 +22,7 @@ export function DateField({
 
   return (
     <div className="select-field">
-      <label id={id + '-label'} htmlFor={id}>
+      <label htmlFor={id}>
         {label}
       </label>
       <Popover.Root open={open} onOpenChange={setOpen}>
@@ -32,9 +32,9 @@ export function DateField({
             type="button"
             variant="outline"
             className="date-trigger"
-            aria-labelledby={id + '-label ' + id + '-value'}
+            aria-label={label + ', ' + formatted}
           >
-            <span id={id + '-value'}>{formatted}</span>
+            <span>{selected.toLocaleDateString('ru')}</span>
             <CalendarDays aria-hidden="true" />
           </Button>
         </Popover.Trigger>

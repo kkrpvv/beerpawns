@@ -5,7 +5,7 @@ cd /d "%~dp0"
 if exist ".tools\node-v24.23.0-win-x64\npm.cmd" set "PATH=%CD%\.tools\node-v24.23.0-win-x64;%PATH%"
 where npm.cmd >nul 2>nul
 if errorlevel 1 (
-  echo Для запуска установите Node.js 24 LTS с npm, затем откройте этот файл ещё раз.
+  echo Для запуска установите Node.js 24 LTS с npm, затем откройте этот файл еще раз.
   pause
   exit /b 1
 )

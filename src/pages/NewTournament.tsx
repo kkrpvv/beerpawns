@@ -96,15 +96,14 @@ export function NewTournament() {
                     )}
                     {system === 'knockout' && (
                         <small>
-                            Проигравший выбывает. При ничьей соперники играют ещё раз со сменой цветов. Стартовый
-                            посев — по порядку выбора участников.
+                            Проигравший выбывает. При ничьей соперники играют еще раз со сменой цветов. 
                         </small>
                     )}
                 </Panel>
                 <Panel title={'Участники · ' + selected.length}>
                     <Input
-                        aria-label="Найти участника"
-                        placeholder="Найти участника"
+                        aria-label="Поиск"
+                        placeholder="Поиск"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />

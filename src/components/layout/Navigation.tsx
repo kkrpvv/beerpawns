@@ -12,10 +12,11 @@ export function Navigation() {
         <NavLink
           key={to}
           to={to}
+          aria-label={title}
           className={({ isActive }) => (isActive ? 'nav-item selected' : 'nav-item')}
         >
-          <Icon size={20} strokeWidth={1.7} />
-          {title}
+          <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+          <span className="nav-label">{title}</span>
         </NavLink>
       ))}
     </nav>

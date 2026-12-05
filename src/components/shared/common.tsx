@@ -10,177 +10,177 @@ import { addPlayer } from '@/db/actions'
 import { displayDate } from '@/lib/utils'
 import type { Tournament } from '@/domain/models'
 
-export const statuses = { draft: 'Черновик', active: 'В процессе', finished: 'Завершён' }
+export const statuses = { draft: 'Черновик', active: 'В процессе', finished: 'Завершен' }
 export function Header({
-  title,
-  back,
-  action,
+    title,
+    back,
+    action,
 }: {
-  title: string
-  back?: { to: string; label: string }
-  action?: ReactNode
+    title: string
+    back?: { to: string; label: string }
+    action?: ReactNode
 }) {
-  return (
-    <header className="page-head">
-      {back && (
-        <Link className="back" to={back.to}>
-          <ArrowLeft size={16} />
-          {back.label}
-        </Link>
-      )}
-      <div className="heading-line">
-        <h1>{title}</h1>
-        {action}
-      </div>
-    </header>
-  )
+    return (
+        <header className="page-head">
+            {back && (
+                <Link className="back" to={back.to}>
+                    <ArrowLeft size={16} />
+                    {back.label}
+                </Link>
+            )}
+            <div className="heading-line">
+                <h1>{title}</h1>
+                {action}
+            </div>
+        </header>
+    )
 }
 export function Panel({ title, children }: { title?: string; children: ReactNode }) {
-  return (
-    <Card className="panel">
-      {title && <h2>{title}</h2>}
-      {children}
-    </Card>
-  )
+    return (
+        <Card className="panel">
+            {title && <h2>{title}</h2>}
+            {children}
+        </Card>
+    )
 }
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <div className="empty">
-      <ChessPawn aria-hidden="true" size={34} strokeWidth={1.4} />
-      <h3>{title}</h3>
-      {children && <p>{children}</p>}
-    </div>
-  )
+    return (
+        <div className="empty">
+            <ChessPawn aria-hidden="true" size={34} strokeWidth={1.4} />
+            <h3>{title}</h3>
+            {children && <p>{children}</p>}
+        </div>
+    )
 }
 export function ErrorText({ text }: { text: string }) {
-  return text ? (
-    <p role="alert" className="error">
-      {text}
-    </p>
-  ) : null
+    return text ? (
+        <p role="alert" className="error">
+            {text}
+        </p>
+    ) : null
 }
 export function Sheet({
-  title,
-  close,
-  children,
+    title,
+    close,
+    children,
 }: {
-  title: string
-  close: () => void
-  children: ReactNode
+    title: string
+    close: () => void
+    children: ReactNode
 }) {
-  return (
-    <Dialog.Root
-      open
-      onOpenChange={(v) => {
-        if (!v) close()
-      }}
-    >
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="sheet" aria-describedby={undefined}>
-          <div className="line">
-            <Dialog.Title asChild>
-              <h2>{title}</h2>
-            </Dialog.Title>
-            <Dialog.Close asChild>
-              <Button type="button" variant="ghost" size="icon" aria-label="Закрыть">
-                <X />
-              </Button>
-            </Dialog.Close>
-          </div>
-          {children}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
+    return (
+        <Dialog.Root
+            open
+            onOpenChange={(v) => {
+                if (!v) close()
+            }}
+        >
+            <Dialog.Portal>
+                <Dialog.Overlay className="overlay" />
+                <Dialog.Content className="sheet" aria-describedby={undefined}>
+                    <div className="line">
+                        <Dialog.Title asChild>
+                            <h2>{title}</h2>
+                        </Dialog.Title>
+                        <Dialog.Close asChild>
+                            <Button type="button" variant="ghost" size="icon" aria-label="Закрыть">
+                                <X />
+                            </Button>
+                        </Dialog.Close>
+                    </div>
+                    {children}
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
+    )
 }
 export function Confirm({
-  title,
-  description,
-  label,
-  close,
-  task,
+    title,
+    description,
+    label,
+    close,
+    task,
 }: {
-  title: string
-  description: ReactNode
-  label: string
-  close: () => void
-  task: () => Promise<unknown>
+    title: string
+    description: ReactNode
+    label: string
+    close: () => void
+    task: () => Promise<unknown>
 }) {
-  const action = useAction()
-  return (
-    <Sheet title={title} close={close}>
-      <div>{description}</div>
-      <ErrorText text={action.error} />
-      <div className="actions">
-        <Button
-          disabled={action.busy}
-          onClick={async () => {
-            if (await action.run(task, 'Сохранено')) close()
-          }}
-        >
-          {label}
-        </Button>
-        <Button variant="outline" onClick={close}>
-          Отмена
-        </Button>
-      </div>
-    </Sheet>
-  )
+    const action = useAction()
+    return (
+        <Sheet title={title} close={close}>
+            <div>{description}</div>
+            <ErrorText text={action.error} />
+            <div className="actions">
+                <Button
+                    disabled={action.busy}
+                    onClick={async () => {
+                        if (await action.run(task, 'Сохранено')) close()
+                    }}
+                >
+                    {label}
+                </Button>
+                <Button variant="outline" onClick={close}>
+                    Отмена
+                </Button>
+            </div>
+        </Sheet>
+    )
 }
 export function PlayerForm({
-  initial = '',
-  save,
-  close,
+    initial = '',
+    save,
+    close,
 }: {
-  initial?: string
-  save?: (value: string) => Promise<unknown>
-  close: (id?: string) => void
+    initial?: string
+    save?: (value: string) => Promise<unknown>
+    close: (id?: string) => void
 }) {
-  const [value, setValue] = useState(initial)
-  const inputId = useId()
-  const action = useAction()
-  return (
-    <Sheet title={save ? 'Изменить имя' : 'Новый игрок'} close={() => close()}>
-      <form
-        className="stack"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          let id: string | undefined
-          if (
-            await action.run(async () => {
-              if (save) await save(value)
-              else id = await addPlayer(value)
-            }, 'Игрок сохранён')
-          )
-            close(id)
-        }}
-      >
-        <label htmlFor={inputId}>Имя или псевдоним</label>
-        <Input
-          id={inputId}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          required
-          autoComplete="off"
-        />
-        <ErrorText text={action.error} />
-        <Button disabled={action.busy}>Сохранить</Button>
-      </form>
-    </Sheet>
-  )
+    const [value, setValue] = useState(initial)
+    const inputId = useId()
+    const action = useAction()
+    return (
+        <Sheet title={save ? 'Изменить имя' : 'Новый игрок'} close={() => close()}>
+            <form
+                className="stack"
+                onSubmit={async (e) => {
+                    e.preventDefault()
+                    let id: string | undefined
+                    if (
+                        await action.run(async () => {
+                            if (save) await save(value)
+                            else id = await addPlayer(value)
+                        }, 'Игрок сохранен')
+                    )
+                        close(id)
+                }}
+            >
+                <label htmlFor={inputId}>Имя или псевдоним</label>
+                <Input
+                    id={inputId}
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    required
+                    autoComplete="off"
+                />
+                <ErrorText text={action.error} />
+                <Button disabled={action.busy}>Сохранить</Button>
+            </form>
+        </Sheet>
+    )
 }
 export function TournamentRow({ t }: { t: Tournament }) {
-  return (
-    <Link className="list-row" to={'/tournaments/' + encodeURIComponent(t.id)}>
-      <div className="grow">
-        <strong>{t.name}</strong>
-        <small>
-          {displayDate(t.date)} · Участников {t.participants.length}
-        </small>
-      </div>
-      <span className="badge">{statuses[t.status]}</span>
-      <ChevronRight size={17} />
-    </Link>
-  )
+    return (
+        <Link className="list-row" to={'/tournaments/' + encodeURIComponent(t.id)}>
+            <div className="grow">
+                <strong>{t.name}</strong>
+                <small>
+                    {displayDate(t.date)} · Участников {t.participants.length}
+                </small>
+            </div>
+            <span className="badge">{statuses[t.status]}</span>
+            <ChevronRight size={17} />
+        </Link>
+    )
 }

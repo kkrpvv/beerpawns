@@ -41,8 +41,8 @@ export function Players() {
         <div className="search">
           <Search size={18} />
           <Input
-            aria-label="Поиск по имени"
-            placeholder="Поиск по имени"
+            aria-label="Поиск"
+            placeholder="Поиск"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
