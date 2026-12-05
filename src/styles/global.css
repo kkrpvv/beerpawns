@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 :root {
-  --background: #f8f8f7;
+  --background: #ffffff;
   --foreground: #222221;
-  --card: #fff;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
   --primary: #292928;
   --primary-foreground: #fff;
@@ -17,7 +17,7 @@
   --border: #dededb;
   --input: #cececa;
   --ring: #777773;
-  --radius: 0.6rem;
+  --radius: 1.25rem;
   --space: 1rem;
   --panel-space: clamp(1rem, 3vw, 1.5rem);
   --font-ui: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -60,7 +60,7 @@
 }
 * {
   box-sizing: border-box;
-  border-color: var(--border);
+  /* border-color: var(--border); */
 }
 body {
   margin: 0;
@@ -124,15 +124,8 @@ small {
 .shell {
   min-height: 100dvh;
 }
-.sidebar {
-  padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
-}
 .club-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: none;
 }
 .club-name b {
   font-weight: 700;
@@ -142,7 +135,6 @@ small {
 .club-name span {
   font-size: 0.78rem;
   color: var(--muted-foreground);
-  margin-left: 8px;
 }
 .navigation {
   position: fixed;
@@ -176,7 +168,8 @@ main {
   max-width: 1100px;
   width: 100%;
   margin: auto;
-  padding: 1.4rem var(--space) calc(5.5rem + env(safe-area-inset-bottom));
+  padding: calc(1.4rem + env(safe-area-inset-top)) var(--space)
+    calc(5.5rem + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: var(--space);
@@ -215,13 +208,13 @@ main {
 }
 .panel,
 .metric {
-  border: 1px solid var(--border);
+  /* border: 1px solid var(--border); */
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: none;
+  /* box-shadow: none; */
 }
 .panel {
-  padding: var(--panel-space);
+  /* padding: var(--panel-space); */
   gap: var(--space);
   min-width: 0;
 }
@@ -252,12 +245,10 @@ main {
   display: flex;
   max-width: 100%;
   width: fit-content;
-  padding: 3px;
-  background: var(--muted);
   border-radius: var(--radius);
 }
 .segments button {
-  border-radius: calc(var(--radius) - 3px);
+  border-radius: var(--radius);
   padding: 0 10px;
   font-size: 0.85rem;
   color: var(--muted-foreground);
@@ -265,9 +256,8 @@ main {
   line-height: 1.2;
 }
 .segments button[aria-pressed='true'] {
-  background: var(--card);
+  background: var(--muted);
   color: var(--foreground);
-  box-shadow: 0 0 0 1px var(--border);
 }
 .empty {
   display: flex;
@@ -276,7 +266,6 @@ main {
   text-align: center;
   padding: clamp(2rem, 6vw, 4.5rem) 8px;
   gap: 7px;
-  border-top: 1px solid var(--border);
 }
 .empty svg {
   margin-bottom: 8px;
@@ -297,22 +286,22 @@ main {
 .list-row {
   display: flex;
   align-items: center;
-  gap: 9px;
-  border-top: 1px solid var(--border);
-  padding: 12px 0;
-  min-height: 48px;
+  gap: 12px;
+  padding: 3px 0;
+  min-height: 42px;
 }
 .grow {
   flex: 1;
   min-width: 0;
 }
 .avatar {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
   background: var(--muted);
-  border-radius: 6px;
+  border-radius: 60px;
+  font-size: 1rem;
 }
 .stack {
   display: flex;
@@ -383,6 +372,78 @@ input:not([type='checkbox'], [type='radio']) {
 }
 .select-option[data-state='checked'] {
   font-weight: 600;
+}
+.date-trigger {
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  justify-content: space-between;
+  padding-inline: 10px;
+  text-align: left;
+  white-space: normal;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.date-popup {
+  z-index: 45;
+  width: min(328px, calc(100vw - 8px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 1px;
+}
+.date-calendar .rdp-months {
+  position: relative;
+}
+.date-calendar .rdp-month_caption {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-inline: 44px;
+  text-align: center;
+  font-weight: 600;
+}
+.date-calendar .calendar-previous,
+.date-calendar .calendar-next {
+  position: absolute;
+  top: 0;
+  min-height: 44px;
+}
+.date-calendar .calendar-previous {
+  left: 0;
+}
+.date-calendar .calendar-next {
+  right: 0;
+}
+.date-calendar .rdp-month_grid {
+  table-layout: fixed;
+}
+.date-calendar .rdp-weekday,
+.date-calendar .rdp-day {
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+.date-calendar .rdp-weekday {
+  height: 24px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.date-calendar .rdp-day button {
+  width: 100%;
+  min-height: 44px;
+}
+.date-calendar .rdp-today button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.date-calendar .rdp-selected button {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 .form-grid,
 .board-grid,
@@ -527,20 +588,19 @@ progress::-webkit-progress-value {
     position: sticky;
     top: 0;
     min-height: 100dvh;
-    border: 0;
+    background: var(--card);
     border-right: 1px solid var(--border);
     padding: 30px 14px;
   }
   .club-name {
+    display: flex;
+    align-items: center;
     margin: 0 8px 36px;
     gap: 11px;
   }
   .club-name b,
   .club-name span {
     display: block;
-  }
-  .club-name span {
-    margin: 0;
   }
   .navigation {
     position: static;

@@ -82,13 +82,13 @@ export function Profile() {
   const { id } = useParams()
   const p = players.find((p) => p.id === id)
   const [modal, setModal] = useState<'edit' | 'archive' | null>(null)
-  if (!p) return <Header title="Игрок не найден" back={{ to: '/players', label: 'К игрокам' }} />
+  if (!p) return <Header title="Игрок не найден" back={{ to: '/players', label: 'Назад' }} />
   const history = tournaments
     .filter((t) => t.participants.includes(p.id))
     .sort((a, b) => b.date.localeCompare(a.date))
   return (
     <>
-      <Header title={p.name} back={{ to: '/players', label: 'К игрокам' }} />
+      <Header title={p.name} back={{ to: '/players', label: 'Назад' }} />
       <Panel>
         <div className="line">
           <h2>Карточка игрока</h2>

@@ -11,7 +11,10 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: 'database', test: /node_modules[/\\](dexie|zod)[/\\]/ }],
+          groups: [
+            { name: 'database', test: /node_modules[/\\](dexie|zod)[/\\]/ },
+            { name: 'calendar', test: /node_modules[/\\](react-day-picker|date-fns)[/\\]/ },
+          ],
         },
       },
     },
