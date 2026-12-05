@@ -13,141 +13,141 @@ import { SelectField } from '@/components/ui/select'
 import { systemNames, maxSwissRounds, type Draft } from '@/domain/models'
 
 export function NewTournament() {
-  const { players } = useClub()
-  const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [date, setDate] = useState(localDate)
-  const [boards, setBoards] = useState('1')
-  const [selected, setSelected] = useState<string[]>([])
-  const [system, setSystem] = useState<Draft['system']>('round-robin')
-  const [rounds, setRounds] = useState<string | null>(null)
-  const swissRounds =
-    rounds ?? String(Math.max(1, Math.ceil(Math.log2(Math.max(2, selected.length)))))
-  const [adding, setAdding] = useState(false)
-  const [search, setSearch] = useState('')
-  const action = useAction()
-  return (
-    <>
-      <Header title="Новый турнир" back={{ to: '/tournaments', label: 'К турнирам' }} />
-      <form
-        className="stack form-width"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void action.run(async () => {
-            const id = await createTournament({
-              name,
-              date,
-              boards: Number(boards),
-              participants: selected,
-              system,
-              ...(system === 'swiss' ? { swissRounds: Number(swissRounds) } : {}),
-            })
-            navigate('/tournaments/' + id, { replace: true })
-          }, 'Черновик турнира создан')
-        }}
-      >
-        <Panel title="Параметры турнира">
-          <label>
-            Название
-            <Input value={name} onChange={(e) => setName(e.target.value)} required />
-          </label>
-          <div className="form-grid">
-            <DateField label="Дата проведения" value={date} onChange={setDate} />
-            <label>
-              Количество досок
-              <Input
-                type="number"
-                min="1"
-                step="1"
-                inputMode="numeric"
-                value={boards}
-                onChange={(e) => setBoards(e.target.value)}
-                required
-              />
-            </label>
-          </div>
-          <SelectField
-            label="Система проведения"
-            value={system}
-            onChange={setSystem}
-            options={(['round-robin', 'swiss', 'knockout'] as const).map((value) => ({
-              value,
-              label: systemNames[value],
-            }))}
-          />
-          {system === 'swiss' && (
-            <label>
-              Число туров
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={Math.max(1, maxSwissRounds(selected.length))}
-                step={1}
-                required
-                value={swissRounds}
-                onChange={(e) => setRounds(e.target.value)}
-              />
-              <small>
-                Пары следующего тура зависят от набранных очков. При пропуске тура участник получает
-                1 очко.
-              </small>
-            </label>
-          )}
-          {system === 'knockout' && (
-            <small>
-              Проигравший выбывает. При ничьей соперники играют ещё раз со сменой цветов. Стартовый
-              посев — по порядку выбора участников.
-            </small>
-          )}
-        </Panel>
-        <Panel title={'Участники · ' + selected.length}>
-          <Input
-            aria-label="Найти участника"
-            placeholder="Найти участника"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <div className="check-list">
-            {players
-              .filter(
-                (p) => !p.archived && p.name.toLowerCase().includes(search.trim().toLowerCase()),
-              )
-              .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
-              .map((p) => (
-                <label className="check-row" key={p.id}>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(p.id)}
-                    onChange={(e) =>
-                      setSelected(
-                        e.target.checked
-                          ? [...selected, p.id]
-                          : selected.filter((id) => id !== p.id),
-                      )
-                    }
-                  />
-                  {p.name}
-                </label>
-              ))}
-          </div>
-          <small>Для турнира нужны хотя бы два игрока.</small>
-          <Button type="button" variant="outline" onClick={() => setAdding(true)}>
-            <UserRoundPlus />
-            Добавить нового игрока
-          </Button>
-        </Panel>
-        <ErrorText text={action.error} />
-        <Button disabled={action.busy}>Создать турнир</Button>
-      </form>
-      {adding && (
-        <PlayerForm
-          close={(id) => {
-            setAdding(false)
-            if (id) setSelected((prev) => [...prev, id])
-          }}
-        />
-      )}
-    </>
-  )
+    const { players } = useClub()
+    const navigate = useNavigate()
+    const [name, setName] = useState('')
+    const [date, setDate] = useState(localDate)
+    const [boards, setBoards] = useState('1')
+    const [selected, setSelected] = useState<string[]>([])
+    const [system, setSystem] = useState<Draft['system']>('round-robin')
+    const [rounds, setRounds] = useState<string | null>(null)
+    const swissRounds =
+        rounds ?? String(Math.max(1, Math.ceil(Math.log2(Math.max(2, selected.length)))))
+    const [adding, setAdding] = useState(false)
+    const [search, setSearch] = useState('')
+    const action = useAction()
+    return (
+        <>
+            <Header title="Новый турнир" back={{ to: '/tournaments', label: 'Назад' }} />
+            <form
+                className="stack form-width"
+                onSubmit={(e) => {
+                    e.preventDefault()
+                    void action.run(async () => {
+                        const id = await createTournament({
+                            name,
+                            date,
+                            boards: Number(boards),
+                            participants: selected,
+                            system,
+                            ...(system === 'swiss' ? { swissRounds: Number(swissRounds) } : {}),
+                        })
+                        navigate('/tournaments/' + id, { replace: true })
+                    }, 'Черновик турнира создан')
+                }}
+            >
+                <Panel title="Параметры турнира">
+                    <label>
+                        Название
+                        <Input value={name} onChange={(e) => setName(e.target.value)} required />
+                    </label>
+                    <div className="form-grid">
+                        <DateField label="Дата проведения" value={date} onChange={setDate} />
+                        <label>
+                            Количество досок
+                            <Input
+                                type="number"
+                                min="1"
+                                step="1"
+                                inputMode="numeric"
+                                value={boards}
+                                onChange={(e) => setBoards(e.target.value)}
+                                required
+                            />
+                        </label>
+                    </div>
+                    <SelectField
+                        label="Система проведения"
+                        value={system}
+                        onChange={setSystem}
+                        options={(['round-robin', 'swiss', 'knockout'] as const).map((value) => ({
+                            value,
+                            label: systemNames[value],
+                        }))}
+                    />
+                    {system === 'swiss' && (
+                        <label>
+                            Число туров
+                            <Input
+                                type="number"
+                                inputMode="numeric"
+                                min={1}
+                                max={Math.max(1, maxSwissRounds(selected.length))}
+                                step={1}
+                                required
+                                value={swissRounds}
+                                onChange={(e) => setRounds(e.target.value)}
+                            />
+                            <small>
+                                Пары следующего тура зависят от набранных очков. При пропуске тура участник получает
+                                1 очко.
+                            </small>
+                        </label>
+                    )}
+                    {system === 'knockout' && (
+                        <small>
+                            Проигравший выбывает. При ничьей соперники играют ещё раз со сменой цветов. Стартовый
+                            посев — по порядку выбора участников.
+                        </small>
+                    )}
+                </Panel>
+                <Panel title={'Участники · ' + selected.length}>
+                    <Input
+                        aria-label="Найти участника"
+                        placeholder="Найти участника"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                    <div className="check-list">
+                        {players
+                            .filter(
+                                (p) => !p.archived && p.name.toLowerCase().includes(search.trim().toLowerCase()),
+                            )
+                            .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+                            .map((p) => (
+                                <label className="check-row" key={p.id}>
+                                    <input
+                                        type="checkbox"
+                                        checked={selected.includes(p.id)}
+                                        onChange={(e) =>
+                                            setSelected(
+                                                e.target.checked
+                                                    ? [...selected, p.id]
+                                                    : selected.filter((id) => id !== p.id),
+                                            )
+                                        }
+                                    />
+                                    {p.name}
+                                </label>
+                            ))}
+                    </div>
+                    <small>Для турнира нужны хотя бы два игрока.</small>
+                    <Button type="button" variant="outline" onClick={() => setAdding(true)}>
+                        <UserRoundPlus />
+                        Добавить нового игрока
+                    </Button>
+                </Panel>
+                <ErrorText text={action.error} />
+                <Button disabled={action.busy}>Создать турнир</Button>
+            </form>
+            {adding && (
+                <PlayerForm
+                    close={(id) => {
+                        setAdding(false)
+                        if (id) setSelected((prev) => [...prev, id])
+                    }}
+                />
+            )}
+        </>
+    )
 }

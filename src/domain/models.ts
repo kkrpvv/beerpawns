@@ -4,7 +4,6 @@ export const id = z.string().trim().min(1)
 export const name = z.string().trim().min(1, 'Введите название или имя.')
 const instant = z.iso.datetime()
 export const resultSchema = z.enum(['white', 'draw', 'black'])
-export const themeSchema = z.enum(['system', 'light', 'dark'])
 export const playerSchema = z.object({
   id,
   name,
@@ -41,14 +40,11 @@ export const gameSchema = z.object({
   startedAt: instant.nullable(),
   finishedAt: instant.nullable(),
 })
-export const settingSchema = z.object({ key: z.literal('theme'), value: themeSchema })
 export type Player = z.infer<typeof playerSchema>
 export type Tournament = z.infer<typeof tournamentSchema>
 export type Draft = z.infer<typeof draftSchema>
 export type Game = z.infer<typeof gameSchema>
 export type Result = z.infer<typeof resultSchema>
-export type Setting = z.infer<typeof settingSchema>
-export type Theme = z.infer<typeof themeSchema>
 
 export const systemNames = {
   'round-robin': 'Круговая',

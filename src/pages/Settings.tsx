@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
-import { useClub } from '@/app/data'
-import { db } from '@/db/database'
 import { exportBackup, restoreBackup, validateBackup, type Backup } from '@/db/backup'
 import { localDate } from '@/lib/utils'
 import { useAction } from '@/hooks/useAction'
@@ -9,8 +7,6 @@ import { Button } from '@/components/ui/button'
 import { Confirm, ErrorText, Header, Panel } from '@/components/shared/common'
 
 export function Settings() {
-  const { settings } = useClub()
-  const theme = settings.find((s) => s.key === 'theme')?.value ?? 'system'
   const [copy, setCopy] = useState<Backup | null>(null)
   const file = useRef<HTMLInputElement>(null)
   const action = useAction()
@@ -31,33 +27,6 @@ export function Settings() {
     <>
       <Header title="Настройки" />
       <div className="stack form-width">
-        <Panel title="Оформление">
-          <fieldset className="outcomes">
-            <legend>Тема приложения</legend>
-            {(
-              [
-                ['system', 'Как в системе'],
-                ['light', 'Светлая'],
-                ['dark', 'Тёмная'],
-              ] as const
-            ).map(([value, label]) => (
-              <label className="check-row" key={value}>
-                <input
-                  type="radio"
-                  name="theme"
-                  checked={theme === value}
-                  onChange={() =>
-                    void action.run(
-                      () => db.settings.put({ key: 'theme', value }),
-                      'Тема сохранена',
-                    )
-                  }
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
-        </Panel>
         <Panel title="Резервная копия">
           <p>
             Данные хранятся на этом устройстве. Сохраните JSON-файл перед переустановкой приложения

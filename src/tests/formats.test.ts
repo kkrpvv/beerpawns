@@ -225,13 +225,19 @@ it('обновляет существующую IndexedDB v1 и восстана
   await legacy.table('players').bulkAdd(players)
   await legacy.table('tournaments').add(t)
   await legacy.table('games').bulkAdd(games)
+  const settings = [{ key: 'theme', value: 'system' }]
+  await legacy.table('settings').bulkAdd(settings)
   legacy.close()
   const upgraded = new ClubDatabase('upgrade-club')
   try {
     expect(await upgraded.games.toArray()).toEqual(games)
-    const old = { ...(await exportBackup(upgraded)), formatVersion: 1 }
+    expect(upgraded.tables.map((table) => table.name)).not.toContain('settings')
+    const exported = await exportBackup(upgraded)
+    expect(exported.settings).toEqual([])
+    const old = { ...exported, formatVersion: 1, settings }
     await restoreBackup(old)
     expect((await exportBackup()).tournaments).toEqual([t])
+    expect((await exportBackup()).settings).toEqual([])
   } finally {
     await upgraded.delete()
   }

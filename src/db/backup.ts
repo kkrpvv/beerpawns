@@ -4,7 +4,6 @@ import {
   gameSchema,
   playerSchema,
   requireRule,
-  settingSchema,
   tournamentSchema,
   validateDraft,
 } from '@/domain/models'
@@ -17,7 +16,8 @@ const schema = z.object({
   players: z.array(playerSchema),
   tournaments: z.array(tournamentSchema),
   games: z.array(gameSchema),
-  settings: z.array(settingSchema),
+  // Keep the field in versions 1 and 2 for compatibility with older exports.
+  settings: z.array(z.object({ key: z.string().min(1), value: z.string() })),
 })
 export type Backup = z.infer<typeof schema>
 function unique(values: string[]) {
@@ -102,11 +102,11 @@ export function validateBackup(input: unknown): Backup {
     )
   }
   unique(busyPlayers)
-  return data
+  return { ...data, settings: [] }
 }
 
 export async function exportBackup(database: ClubDatabase = db): Promise<Backup> {
-  return { formatVersion: 2, exportedAt: new Date().toISOString(), ...(await readClub(database)) }
+  return { formatVersion: 2, exportedAt: new Date().toISOString(), settings: [], ...(await readClub(database)) }
 }
 
 export async function restoreBackup(input: unknown, database: ClubDatabase = db) {
@@ -116,6 +116,5 @@ export async function restoreBackup(input: unknown, database: ClubDatabase = db)
     await database.players.bulkAdd(data.players)
     await database.tournaments.bulkAdd(data.tournaments)
     await database.games.bulkAdd(data.games)
-    await database.settings.bulkAdd(data.settings)
   })
 }

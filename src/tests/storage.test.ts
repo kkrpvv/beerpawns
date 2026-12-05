@@ -36,7 +36,6 @@ async function fixture(count = 3) {
 it('сохраняет активную партию при закрытии БД и полностью восстанавливает копию', async () => {
   const { id, games } = await fixture(2)
   await assign(id, games[0].id, 1, true)
-  await db.settings.put({ key: 'theme', value: 'dark' })
   const copy = await exportBackup()
   db.close()
   await db.open()
