@@ -81,10 +81,6 @@ summary {
     min-width: 42px;
 }
 
-[data-slot='button'][data-size='default'] {
-    padding-block: 7px 9px;
-}
-
 [data-slot='button'][data-size='default'] > svg {
     transform: translateY(1px);
 }
@@ -425,6 +421,13 @@ input:not([type='checkbox'], [type='radio']) {
     flex-shrink: 0;
 }
 
+.select-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    pointer-events: auto;
+}
+
 .select-popup {
     z-index: 45;
     width: var(--radix-select-trigger-width);
@@ -459,7 +462,6 @@ input:not([type='checkbox'], [type='radio']) {
     min-width: 0;
     width: 100%;
     justify-content: space-between;
-    padding-inline: 10px;
     text-align: left;
     font-size: 1rem;
     font-weight: 400;

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useRef, useState } from 'react'
 import * as Select from '@radix-ui/react-select'
 import { Check, ChevronDown } from 'lucide-react'
 
@@ -16,10 +16,14 @@ export function SelectField<T extends string>({
   placeholder?: string
 }) {
   const id = useId()
+  const [open, setOpen] = useState(false)
+  const backdrop = useRef<HTMLDivElement>(null)
   return (
     <div className="select-field">
       <label htmlFor={id}>{label}</label>
       <Select.Root
+        open={open}
+        onOpenChange={setOpen}
         value={value ?? ''}
         disabled={!options.length}
         onValueChange={(key) => {
@@ -33,12 +37,26 @@ export function SelectField<T extends string>({
             <ChevronDown size={16} />
           </Select.Icon>
         </Select.Trigger>
+        {open && (
+          <Select.Portal>
+            <div
+              ref={backdrop}
+              className="select-backdrop"
+              aria-hidden="true"
+              onClick={() => setOpen(false)}
+            />
+          </Select.Portal>
+        )}
         <Select.Portal>
           <Select.Content
             className="select-popup"
             position="popper"
             sideOffset={4}
             collisionPadding={8}
+            onPointerDownOutside={(event) => {
+              // Keep the backdrop mounted until the tap finishes so it cannot activate the trigger.
+              if (event.target === backdrop.current) event.preventDefault()
+            }}
           >
             <Select.Viewport>
               {options.map((option) => (
