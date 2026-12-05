@@ -10,7 +10,17 @@ import { addPlayer } from '@/db/actions'
 import { displayDate } from '@/lib/utils'
 import type { Tournament } from '@/domain/models'
 
-export const statuses = { draft: 'Черновик', active: 'В процессе', finished: 'Завершен' }
+const tournamentBadges = {
+    draft: { label: 'Черновик', tone: 'neutral' },
+    active: { label: 'В процессе', tone: 'info' },
+    finished: { label: 'Завершен', tone: 'success' },
+} as const
+
+export function TournamentStatusBadge({ status }: { status: Tournament['status'] }) {
+    const { label, tone } = tournamentBadges[status]
+    return <span className="badge" data-tone={tone}>{label}</span>
+}
+
 export function Header({
     title,
     back,
@@ -179,7 +189,7 @@ export function TournamentRow({ t }: { t: Tournament }) {
                     {displayDate(t.date)} · Участников {t.participants.length}
                 </small>
             </div>
-            <span className="badge">{statuses[t.status]}</span>
+            <TournamentStatusBadge status={t.status} />
             <ChevronRight size={17} />
         </Link>
     )

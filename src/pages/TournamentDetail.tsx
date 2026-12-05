@@ -5,7 +5,7 @@ import { useClub } from '@/app/data'
 import { advanceRound, beginTournament, changeGame, finishTournament } from '@/db/actions'
 import { eligible, readyToFinish } from '@/domain/tournament'
 import { suggest } from '@/domain/schedule'
-import { Confirm, Header, Panel, statuses, ErrorText } from '@/components/shared/common'
+import { Confirm, Header, Panel, TournamentStatusBadge, ErrorText } from '@/components/shared/common'
 import { useAction } from '@/hooks/useAction'
 import { Assignment, ResultSheet, scores } from '@/features/games/GameSheets'
 import { Standings } from '@/features/games/Standings'
@@ -75,7 +75,7 @@ export function TournamentDetail() {
             <Panel>
                 <div className="line">
                     <h2>{displayDate(t.date)}</h2>
-                    <span className="badge">{statuses[t.status]}</span>
+                    <TournamentStatusBadge status={t.status} />
                 </div>
                 <p>
                     {systemNames[t.system]} система · Участников {t.participants.length} · Досок {t.boards}
@@ -142,7 +142,9 @@ export function TournamentDetail() {
                                                 <Grid2X2 size={18} />
                                                 Доска {board}
                                             </h3>
-                                            <span className="badge">{g ? 'В процессе' : 'Свободна'}</span>
+                                            <span className="badge" data-tone={g ? 'info' : 'success'}>
+                                                {g ? 'В процессе' : 'Свободна'}
+                                            </span>
                                         </div>
                                         {g ? (
                                             <>

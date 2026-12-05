@@ -107,7 +107,10 @@ function Shell() {
                     <p role="status">Открываем базу клуба…</p>
                 )}
             </main>
-            <Toaster position="top-center" toastOptions={{ duration: 2500 }} />
+            <Toaster
+                position="top-center"
+                toastOptions={{ duration: 2500, style: { borderRadius: 'var(--toast-radius)' } }}
+            />
         </div>
     )
 }

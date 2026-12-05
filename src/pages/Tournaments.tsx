@@ -21,7 +21,7 @@ export function Tournaments({ history = false }: { history?: boolean }) {
                         <Button asChild>
                             <Link to="/tournaments/new">
                                 <Plus />
-                                Создать турнир
+                                Новый турнир
                             </Link>
                         </Button>
                     )

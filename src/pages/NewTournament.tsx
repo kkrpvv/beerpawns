@@ -8,7 +8,6 @@ import { localDate } from '@/lib/utils'
 import { Header, Panel, PlayerForm, ErrorText } from '@/components/shared/common'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { DateField } from '@/components/ui/date-field'
 import { SelectField } from '@/components/ui/select'
 import { systemNames, maxSwissRounds, type Draft } from '@/domain/models'
 
@@ -52,7 +51,15 @@ export function NewTournament() {
                         <Input value={name} onChange={(e) => setName(e.target.value)} required />
                     </label>
                     <div className="form-grid">
-                        <DateField label="Дата проведения" value={date} onChange={setDate} />
+                        <label>
+                            Дата проведения
+                            <Input
+                                type="date"
+                                value={date}
+                                onChange={(e) => setDate(e.target.value)}
+                                required
+                            />
+                        </label>
                         <label>
                             Количество досок
                             <Input

@@ -92,7 +92,9 @@ export function Profile() {
       <Panel>
         <div className="line">
           <h2>Карточка игрока</h2>
-          <span className="badge">{p.archived ? 'В архиве' : 'Участник клуба'}</span>
+          <span className="badge" data-tone={p.archived ? 'archived' : 'success'}>
+            {p.archived ? 'В архиве' : 'Активен'}
+          </span>
         </div>
         <div className="actions">
           <Button variant="outline" onClick={() => setModal('edit')}>

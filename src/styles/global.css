@@ -15,8 +15,9 @@
     --accent-foreground: var(--foreground);
     --destructive: #aa302c;
     --border: #dededb;
+    --toast-radius: 20px;
     --input: #cececa;
-    --ring: #777773;
+    --ring: #9d9d99;
     --radius: 1.4rem;
     --space: 1rem;
     --spacing: 0.25rem;
@@ -178,6 +179,10 @@ small {
     font-weight: 650;
 }
 
+.nav-item:not(.selected) .nav-icon-filled {
+    color: var(--ring);
+}
+
 main {
     max-width: 1100px;
     width: 100%;
@@ -315,10 +320,26 @@ main {
 .badge {
     display: inline-block;
     background: var(--muted);
+    color: var(--muted-foreground);
     padding: 3px 8px;
     border-radius: 15px;
     font-size: 0.77rem;
     white-space: nowrap;
+}
+
+.badge[data-tone='info'] {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.badge[data-tone='success'] {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge[data-tone='archived'] {
+    background: #fef3c7;
+    color: #92400e;
 }
 
 .list-row {
@@ -366,13 +387,12 @@ label [data-slot='input'] {
 }
 
 [data-slot='input'],
-.select-trigger,
-.date-trigger {
+.select-trigger {
     min-height: var(--field-height);
     transition-property: color, background-color, border-color;
 }
 
-:is([data-slot='input'], .select-trigger, .date-trigger):focus {
+:is([data-slot='input'], .select-trigger):focus {
     border-color: var(--field-focus-color, var(--ring));
     outline: 2px solid var(--field-focus-color, var(--ring));
     outline-offset: -2px;
@@ -458,88 +478,6 @@ input:not([type='checkbox'], [type='radio']) {
     font-weight: 600;
 }
 
-.date-trigger {
-    min-width: 0;
-    width: 100%;
-    justify-content: space-between;
-    text-align: left;
-    font-size: 1rem;
-    font-weight: 400;
-}
-
-.date-popup {
-    z-index: 45;
-    width: min(328px, calc(100vw - 8px));
-    max-height: var(--radix-popover-content-available-height);
-    overflow: auto;
-    overscroll-behavior: contain;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--foreground);
-    padding: 1px;
-}
-
-.date-calendar .rdp-months {
-    position: relative;
-}
-
-.date-calendar .rdp-month_caption {
-    display: grid;
-    place-items: center;
-    min-height: 42px;
-    margin-inline: 42px;
-    text-align: center;
-    font-weight: 600;
-}
-
-.date-calendar .calendar-previous,
-.date-calendar .calendar-next {
-    position: absolute;
-    top: 0;
-    min-height: 42px;
-}
-
-.date-calendar .calendar-previous {
-    left: 0;
-}
-
-.date-calendar .calendar-next {
-    right: 0;
-}
-
-.date-calendar .rdp-month_grid {
-    table-layout: fixed;
-}
-
-.date-calendar .rdp-weekday,
-.date-calendar .rdp-day {
-    padding: 0;
-    border: 0;
-    text-align: center;
-}
-
-.date-calendar .rdp-weekday {
-    height: 24px;
-    font-weight: 500;
-    color: var(--muted-foreground);
-}
-
-.date-calendar .rdp-day button {
-    width: 100%;
-    min-height: 42px;
-}
-
-.date-calendar .rdp-today button {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.date-calendar .rdp-selected button {
-    background: var(--primary);
-    color: var(--primary-foreground);
-}
-
 .form-grid,
 .board-grid,
 .pair {
@@ -550,6 +488,28 @@ input:not([type='checkbox'], [type='radio']) {
 .form-grid,
 .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@supports (-webkit-touch-callout: none) {
+    .form-grid > label > input {
+        display: block;
+        height: var(--field-height);
+    }
+
+    .form-grid input[type='date'] {
+        /* iOS WebKit can add padding outside a percentage width for this control. */
+        -webkit-appearance: none;
+        appearance: none;
+        box-sizing: border-box;
+        padding-block: 0;
+    }
+
+    .form-grid input[type='date']::-webkit-date-and-time-value {
+        margin: 0;
+        /* Center the value in one line spanning the field inside its two 1px borders. */
+        line-height: calc(var(--field-height) - 2px);
+        text-align: start;
+    }
 }
 
 .pair {

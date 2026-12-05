@@ -11,7 +11,8 @@ export function newId() {
     n.toString(16).padStart(2, '0'),
   ).join('')
 }
-export function localDate(d = new Date()) {
+export function localDate() {
+  const d = new Date()
   return [
     String(d.getFullYear()).padStart(4, '0'),
     String(d.getMonth() + 1).padStart(2, '0'),
