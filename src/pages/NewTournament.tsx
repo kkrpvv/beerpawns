@@ -5,7 +5,8 @@ import { useClub } from '@/app/data'
 import { createTournament } from '@/db/actions'
 import { useAction } from '@/hooks/useAction'
 import { localDate } from '@/lib/utils'
-import { Header, Panel, PlayerForm, ErrorText } from '@/components/shared/common'
+import { Empty, Header, Panel, PlayerForm, ErrorText } from '@/components/shared/common'
+import { PlayerRowContent, PlayerSearch } from '@/components/shared/player-list'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/ui/select'
@@ -27,6 +28,9 @@ export function NewTournament() {
         rounds ?? String(Math.max(1, Math.ceil(Math.log2(Math.max(2, selected.length)))))
     const [adding, setAdding] = useState(false)
     const [search, setSearch] = useState('')
+    const availablePlayers = players
+        .filter((p) => !p.archived && p.name.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')))
+        .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
     const action = useAction()
     return (
         <>
@@ -133,35 +137,29 @@ export function NewTournament() {
                     )}
                 </Panel>
                 <Panel title={'Участники: ' + selected.length}>
-                    <Input
-                        aria-label="Поиск"
-                        placeholder="Поиск..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
-                    <div className="check-list">
-                        {players
-                            .filter(
-                                (p) => !p.archived && p.name.toLowerCase().includes(search.trim().toLowerCase()),
-                            )
-                            .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
-                            .map((p) => (
-                                <label className="check-row" key={p.id}>
+                    <PlayerSearch value={search} onChange={setSearch} />
+                    {availablePlayers.length ? (
+                        availablePlayers.map((p) => (
+                            <label className="list-row player-choice" key={p.id}>
+                                <PlayerRowContent name={p.name}>
                                     <input
                                         type="checkbox"
                                         checked={selected.includes(p.id)}
-                                        onChange={(e) =>
-                                            setSelected(
-                                                e.target.checked
-                                                    ? [...selected, p.id]
-                                                    : selected.filter((id) => id !== p.id),
+                                        onChange={(event) => {
+                                            const checked = event.target.checked
+                                            setSelected((previous) =>
+                                                checked
+                                                    ? [...previous, p.id]
+                                                    : previous.filter((id) => id !== p.id),
                                             )
-                                        }
+                                        }}
                                     />
-                                    {p.name}
-                                </label>
-                            ))}
-                    </div>
+                                </PlayerRowContent>
+                            </label>
+                        ))
+                    ) : (
+                        <Empty title={search.trim() ? 'Игроки не найдены' : 'Пока нет игроков'} />
+                    )}
                     <small>Для турнира нужны хотя бы два игрока.</small>
                     <Button type="button" variant="muted" onClick={() => setAdding(true)}>
                         <UserRoundPlus />

@@ -70,7 +70,7 @@ export function TournamentDetail() {
             : playoffDecision(series)?.winner
     const done = t.status === 'finished'
     const back = done
-        ? { to: '/history', label: 'К истории' }
+        ? { to: '/history', label: 'Назад' }
         : { to: '/tournaments', label: 'Назад' }
     const pageSize = 12
     const boards = Array.from(

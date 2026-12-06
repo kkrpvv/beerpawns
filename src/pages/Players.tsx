@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Archive, ChevronRight, Pencil, Plus, Search, Undo2 } from 'lucide-react'
+import { Archive, ChevronRight, Pencil, Plus, Undo2 } from 'lucide-react'
 import { useClub } from '@/app/data'
 import { editPlayer } from '@/db/actions'
 import {
@@ -12,7 +12,7 @@ import {
   TournamentRow,
 } from '@/components/shared/common'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { PlayerRowContent, PlayerSearch } from '@/components/shared/player-list'
 
 export function Players() {
   const { players } = useClub()
@@ -38,15 +38,7 @@ export function Players() {
         }
       />
       <Panel>
-        <div className="search">
-          <Search size={18} />
-          <Input
-            aria-label="Поиск"
-            placeholder="Поиск..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        <PlayerSearch value={search} onChange={setSearch} />
         <div className="segments">
           {['Участники', 'Архив'].map((s, i) => (
             <button
@@ -61,9 +53,9 @@ export function Players() {
         {rows.length ? (
           rows.map((p) => (
             <Link className="list-row" key={p.id} to={'/players/' + encodeURIComponent(p.id)}>
-              <span className="avatar">{p.name.slice(0, 1)}</span>
-              <strong className="grow">{p.name}</strong>
-              <ChevronRight size={17} />
+              <PlayerRowContent name={p.name}>
+                <ChevronRight size={17} aria-hidden="true" />
+              </PlayerRowContent>
             </Link>
           ))
         ) : (
