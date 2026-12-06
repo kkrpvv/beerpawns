@@ -17,9 +17,14 @@ export function PlayerSearch({ value, onChange }: { value: string; onChange: (va
 }
 
 export function PlayerRowContent({ name, children }: { name: string; children: ReactNode }) {
+  const initials = name.trim().split(/\s+/, 2)
+    .map((word) => [...word][0] ?? '')
+    .join('')
+    .toLocaleUpperCase('ru')
+
   return (
     <>
-      <span className="avatar" aria-hidden="true">{name.slice(0, 1)}</span>
+      <span className="avatar" aria-hidden="true">{initials}</span>
       <strong className="grow">{name}</strong>
       {children}
     </>

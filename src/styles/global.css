@@ -375,7 +375,10 @@ main :is(a.list-row[href], .player-choice) {
     -webkit-tap-highlight-color: color-mix(in srgb, var(--muted) 60%, transparent);
 }
 
-:is(a.list-row[href], .player-choice, summary):active {
+:is(a.list-row[href], .player-choice, summary):active
+/* ,
+.player-choice:has(> input:checked) */
+{
     background: var(--muted);
 }
 
