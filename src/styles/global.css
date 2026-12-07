@@ -47,11 +47,6 @@
     --radius-md: var(--radius);
 }
 
-* {
-    box-sizing: border-box;
-    /* border-color: var(--border); */
-}
-
 body {
     margin: 0;
     background: var(--background);
@@ -250,14 +245,11 @@ main {
 
 .panel,
 .metric {
-    /* border: 1px solid var(--border); */
     border-radius: var(--radius);
     background: var(--card);
-    /* box-shadow: none; */
 }
 
 .panel {
-    /* padding: var(--panel-space); */
     gap: var(--space);
     min-width: 0;
 }
@@ -375,10 +367,7 @@ main :is(a.list-row[href], .player-choice) {
     -webkit-tap-highlight-color: color-mix(in srgb, var(--muted) 60%, transparent);
 }
 
-:is(a.list-row[href], .player-choice, summary):active
-/* ,
-.player-choice:has(> input:checked) */
-{
+:is(a.list-row[href], .player-choice, summary):active {
     background: var(--muted);
 }
 

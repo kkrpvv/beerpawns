@@ -107,7 +107,7 @@ export function ResultSheet({
             <p>
                 {player(game.white)} — {player(game.black)}
             </p>
-            <fieldset className="outcomes">
+            <fieldset>
                 <legend>Исход партии</legend>
                 {(['white', 'draw', 'black'] as const).map((value) => (
                     <label key={value} className="check-row">

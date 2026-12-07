@@ -6,7 +6,7 @@ import { createTournament } from '@/db/actions'
 import { useAction } from '@/hooks/useAction'
 import { localDate } from '@/lib/utils'
 import { Empty, Header, Panel, PlayerForm, ErrorText } from '@/components/shared/common'
-import { PlayerRowContent, PlayerSearch } from '@/components/shared/player-list'
+import { filterPlayers, PlayerRowContent, PlayerSearch } from '@/components/shared/player-list'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/ui/select'
@@ -28,9 +28,7 @@ export function NewTournament() {
         rounds ?? String(Math.max(1, Math.ceil(Math.log2(Math.max(2, selected.length)))))
     const [adding, setAdding] = useState(false)
     const [search, setSearch] = useState('')
-    const availablePlayers = players
-        .filter((p) => !p.archived && p.name.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')))
-        .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+    const availablePlayers = filterPlayers(players, search)
     const action = useAction()
     return (
         <>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChessPawn, WifiOff } from 'lucide-react'
@@ -12,8 +12,9 @@ import { Header } from '@/components/shared/common'
 import { Tournaments } from '@/pages/Tournaments'
 import { Players, Profile } from '@/pages/Players'
 import { NewTournament } from '@/pages/NewTournament'
-import { TournamentDetail } from '@/pages/TournamentDetail'
-import { Settings } from '@/pages/Settings'
+
+const TournamentDetail = lazy(() => import('@/pages/TournamentDetail'))
+const Settings = lazy(() => import('@/pages/Settings'))
 
 function ScrollToTop() {
     const { pathname } = useLocation()
@@ -83,25 +84,27 @@ function Shell() {
                 )}
                 {data ? (
                     <ClubContext.Provider value={data}>
-                        <Routes>
-                            <Route path="/" element={<Navigate to="/tournaments" replace />} />
-                            <Route path="/tournaments" element={<Tournaments key="current" />} />
-                            <Route path="/history" element={<Tournaments key="history" history />} />
-                            <Route path="/tournaments/new" element={<NewTournament />} />
-                            <Route path="/tournaments/:id" element={<TournamentDetail />} />
-                            <Route path="/players" element={<Players />} />
-                            <Route path="/players/:id" element={<Profile />} />
-                            <Route path="/settings" element={<Settings />} />
-                            <Route
-                                path="*"
-                                element={
-                                    <Header
-                                        title="Страница не найдена"
-                                        back={{ to: '/tournaments', label: 'Назад' }}
-                                    />
-                                }
-                            />
-                        </Routes>
+                        <Suspense fallback={<p role="status">Открываем экран…</p>}>
+                            <Routes>
+                                <Route path="/" element={<Navigate to="/tournaments" replace />} />
+                                <Route path="/tournaments" element={<Tournaments key="current" />} />
+                                <Route path="/history" element={<Tournaments key="history" history />} />
+                                <Route path="/tournaments/new" element={<NewTournament />} />
+                                <Route path="/tournaments/:id" element={<TournamentDetail />} />
+                                <Route path="/players" element={<Players />} />
+                                <Route path="/players/:id" element={<Profile />} />
+                                <Route path="/settings" element={<Settings />} />
+                                <Route
+                                    path="*"
+                                    element={
+                                        <Header
+                                            title="Страница не найдена"
+                                            back={{ to: '/tournaments', label: 'Назад' }}
+                                        />
+                                    }
+                                />
+                            </Routes>
+                        </Suspense>
                     </ClubContext.Provider>
                 ) : (
                     <p role="status">Открываем базу клуба…</p>

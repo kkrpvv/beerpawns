@@ -6,25 +6,32 @@ export function suggest(t: Tournament, games: Game[]): Game[] {
   const free = t.boards - games.filter((g) => g.status === 'active').length
   if (free <= 0) return []
   const candidates = eligible(games)
+  if (candidates.length <= 1) return candidates
+
   const history = games
     .filter((g) => g.status === 'finished')
     .sort((a, b) => a.finishedAt!.localeCompare(b.finishedAt!) || a.id.localeCompare(b.id))
+  const playedByPlayer = new Map(t.participants.map((id) => [id, [] as Game[]]))
+  for (const game of history) {
+    playedByPlayer.get(game.white)?.push(game)
+    if (game.black !== game.white) playedByPlayer.get(game.black)?.push(game)
+  }
+  const finishTimes = [...new Set(history.map((game) => game.finishedAt!))].sort()
+  const nextFinish = new Map(
+    finishTimes.slice(0, -1).map((time, index) => [time, finishTimes[index + 1]]),
+  )
+
   // Waiting time is measured from the last finish (or tournament start). Comparing
   // timestamps instead of the current clock makes a recommendation reproducible.
   const workload = new Map(
     t.participants.map((id) => {
-      const played = history.filter((g) => g.white === id || g.black === id)
+      const played = playedByPlayer.get(id)!
       let streak = 0
       for (let i = played.length - 1; i >= 0; i--) {
         streak++
-        const previous = played[i - 1]
-        if (
-          !previous ||
-          history.some(
-            (g) => g.finishedAt! > previous.finishedAt! && g.finishedAt! <= played[i].startedAt!,
-          )
-        )
-          break
+        if (i === 0) break
+        const next = nextFinish.get(played[i - 1].finishedAt!)
+        if (next && next <= played[i].startedAt!) break
       }
       return [
         id,

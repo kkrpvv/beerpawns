@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import type { Player } from '@/domain/models'
+
+const byName = new Intl.Collator('ru')
+
+export function filterPlayers(players: Player[], search: string, archived = false) {
+  const query = search.trim().toLocaleLowerCase('ru')
+  return players
+    .filter((player) => player.archived === archived && player.name.toLocaleLowerCase('ru').includes(query))
+    .sort((a, b) => byName.compare(a.name, b.name))
+}
 
 export function PlayerSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (

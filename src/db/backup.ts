@@ -41,15 +41,16 @@ export function validateBackup(input: unknown): Backup {
         unique(table.map((row) => row.id))
     unique(data.settings.map((s) => s.key))
     const players = new Set(data.players.map((p) => p.id))
-    const tournaments = new Set(data.tournaments.map((t) => t.id))
     requireRule(
         data.players.every((p) => p.updatedAt >= p.createdAt),
         'Некорректные даты игрока.',
     )
-    requireRule(
-        data.games.every((g) => tournaments.has(g.tournamentId)),
-        'У партии отсутствует турнир.',
-    )
+    const gamesByTournament = new Map(data.tournaments.map((t) => [t.id, [] as Backup['games']]))
+    for (const game of data.games) {
+        const games = gamesByTournament.get(game.tournamentId)
+        requireRule(games, 'У партии отсутствует турнир.')
+        games.push(game)
+    }
     const busyPlayers: string[] = []
     for (const t of data.tournaments) {
         validateDraft(t)
@@ -64,11 +65,12 @@ export function validateBackup(input: unknown): Backup {
             (!t.finishedAt || t.finishedAt >= t.startedAt!),
             'Некорректные даты турнира.',
         )
-        const games = data.games.filter((g) => g.tournamentId === t.id)
+        const games = gamesByTournament.get(t.id)!
+        const participants = new Set(t.participants)
         const activeBoards: string[] = []
         for (const g of games) {
             requireRule(
-                g.white !== g.black && [g.white, g.black].every((p) => t.participants.includes(p)),
+                g.white !== g.black && participants.has(g.white) && participants.has(g.black),
                 'Некорректная пара игроков.',
             )
             if (g.status === 'planned') {

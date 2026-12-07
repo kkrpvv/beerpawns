@@ -9,7 +9,7 @@ import {
     changeGame,
     finishTournament,
 } from '@/db/actions'
-import { eligible, readyToFinish } from '@/domain/tournament'
+import { readyToFinish } from '@/domain/tournament'
 import { suggest } from '@/domain/schedule'
 import { Confirm, Header, Panel, TournamentStatusBadge, ErrorText } from '@/components/shared/common'
 import { useAction } from '@/hooks/useAction'
@@ -26,7 +26,7 @@ type Modal =
     | { type: 'assign'; board: number }
     | { type: 'result' | 'cancel'; game: Game }
     | { type: 'finish' | 'playoff' }
-export function TournamentDetail() {
+export default function TournamentDetail() {
     const { id } = useParams()
     const { tournaments, games: all, players } = useClub()
     const t = tournaments.find((t) => t.id === id)
@@ -43,12 +43,7 @@ export function TournamentDetail() {
     const completed = regular.filter((g) => g.status === 'finished')
     const remaining = games.filter((g) => g.status === 'planned')
     const busy = new Set(all.filter((g) => g.status === 'active').flatMap((g) => [g.white, g.black]))
-    const available = eligible(games).filter((g) => !busy.has(g.white) && !busy.has(g.black))
-    const validIds = new Set(available.map((g) => g.id))
-    const proposals = suggest(
-        t,
-        games.filter((g) => g.status !== 'planned' || validIds.has(g.id)),
-    )
+    const available = remaining.filter((g) => !busy.has(g.white) && !busy.has(g.black))
     const names = new Map(players.map((p) => [p.id, p.name]))
     const player = (id: string) => names.get(id) ?? 'Игрок'
     const close = () => setModal(null)
@@ -78,6 +73,11 @@ export function TournamentDetail() {
         (_, i) => boardPage * pageSize + i + 1,
     )
     const proposalFor = (board: number) => {
+        const availableIds = new Set(available.map((g) => g.id))
+        const proposals = suggest(
+            t,
+            games.filter((g) => g.status !== 'planned' || availableIds.has(g.id)),
+        )
         const freeBefore = board - 1 - running.filter((g) => g.board! < board).length
         return proposals[freeBefore] ?? proposals[0]
     }

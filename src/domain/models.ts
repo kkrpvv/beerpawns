@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-export const id = z.string().trim().min(1)
-export const name = z.string().trim().min(1, 'Введите название или имя.')
+const id = z.string().trim().min(1)
+const name = z.string().trim().min(1, 'Введите название или имя.')
 const instant = z.iso.datetime()
 export const resultSchema = z.enum(['white', 'draw', 'black'])
 export const playerSchema = z.object({
@@ -11,7 +11,7 @@ export const playerSchema = z.object({
     updatedAt: instant,
     archived: z.boolean(),
 })
-export const draftSchema = z.object({
+const draftSchema = z.object({
     name,
     date: z.iso.date(),
     participants: z.array(id).min(2),

@@ -6,7 +6,7 @@ import { useAction } from '@/hooks/useAction'
 import { Button } from '@/components/ui/button'
 import { Confirm, ErrorText, Header, Panel } from '@/components/shared/common'
 
-export function Settings() {
+export default function Settings() {
     const [copy, setCopy] = useState<Backup | null>(null)
     const file = useRef<HTMLInputElement>(null)
     const action = useAction()

@@ -12,20 +12,14 @@ import {
   TournamentRow,
 } from '@/components/shared/common'
 import { Button } from '@/components/ui/button'
-import { PlayerRowContent, PlayerSearch } from '@/components/shared/player-list'
+import { filterPlayers, PlayerRowContent, PlayerSearch } from '@/components/shared/player-list'
 
 export function Players() {
   const { players } = useClub()
   const [archive, setArchive] = useState(false)
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState(false)
-  const rows = players
-    .filter(
-      (p) =>
-        p.archived === archive &&
-        p.name.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')),
-    )
-    .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+  const rows = filterPlayers(players, search, archive)
   return (
     <>
       <Header
