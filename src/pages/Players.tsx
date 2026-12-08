@@ -13,13 +13,14 @@ import {
 } from '@/components/shared/common'
 import { Button } from '@/components/ui/button'
 import { filterPlayers, PlayerRowContent, PlayerSearch } from '@/components/shared/player-list'
+import { SwipeTabs } from '@/components/shared/swipe-tabs'
+
+const playerTabs = [['active', 'Участники'], ['archive', 'Архив']] as const
 
 export function Players() {
   const { players } = useClub()
-  const [archive, setArchive] = useState(false)
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState(false)
-  const rows = filterPlayers(players, search, archive)
   return (
     <>
       <Header
@@ -33,30 +34,25 @@ export function Players() {
       />
       <Panel>
         <PlayerSearch value={search} onChange={setSearch} />
-        <div className="segments">
-          {['Участники', 'Архив'].map((s, i) => (
-            <button
-              key={s}
-              aria-pressed={archive === Boolean(i)}
-              onClick={() => setArchive(Boolean(i))}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        {rows.length ? (
-          rows.map((p) => (
-            <Link className="list-row" key={p.id} to={'/players/' + encodeURIComponent(p.id)}>
-              <PlayerRowContent name={p.name}>
-                <ChevronRight size={17} aria-hidden="true" />
-              </PlayerRowContent>
-            </Link>
-          ))
-        ) : (
-          <Empty
-            title={search ? 'Игроки не найдены' : archive ? 'Архив пуст' : 'Пока нет игроков'}
-          />
-        )}
+        <SwipeTabs label="Фильтр игроков" tabs={playerTabs}>
+          {(tab) => {
+            const archive = tab === 'archive'
+            const rows = filterPlayers(players, search, archive)
+            return rows.length ? (
+              rows.map((p) => (
+                <Link className="list-row" key={p.id} to={'/players/' + encodeURIComponent(p.id)}>
+                  <PlayerRowContent name={p.name}>
+                    <ChevronRight size={17} aria-hidden="true" />
+                  </PlayerRowContent>
+                </Link>
+              ))
+            ) : (
+              <Empty
+                title={search ? 'Игроки не найдены' : archive ? 'Архив пуст' : 'Пока нет игроков'}
+              />
+            )
+          }}
+        </SwipeTabs>
       </Panel>
       {adding && <PlayerForm close={() => setAdding(false)} />}
     </>

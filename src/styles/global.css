@@ -187,10 +187,11 @@ small {
 
 main {
     --page-gutter: var(--space);
+    --page-bottom-space: calc(5.5rem + env(safe-area-inset-bottom));
     max-width: 1100px;
     width: 100%;
     margin: auto;
-    padding: calc(2.1rem + env(safe-area-inset-top)) var(--page-gutter) calc(5.5rem + env(safe-area-inset-bottom));
+    padding: calc(2.1rem + env(safe-area-inset-top)) var(--page-gutter) var(--page-bottom-space);
     display: flex;
     flex-direction: column;
     gap: var(--space);
@@ -280,6 +281,25 @@ main {
     font-size: clamp(1.55rem, 3vw, 2.15rem);
     line-height: 1.15;
     letter-spacing: -0.05em;
+}
+
+main:has(> .panel > .swipe-tab-content) {
+    min-height: 100dvh;
+    padding-bottom: 0;
+}
+
+.panel:has(> .swipe-tab-content),
+.swipe-tab-content {
+    flex: 1 0 auto;
+}
+
+.swipe-tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+    margin: calc(-1 * var(--space)) calc(-1 * var(--page-gutter)) 0;
+    padding: var(--space) var(--page-gutter) var(--page-bottom-space);
+    touch-action: pan-y pinch-zoom;
 }
 
 .segments {
@@ -798,6 +818,7 @@ progress::-webkit-progress-value {
 
     main {
         --page-gutter: clamp(1.75rem, 4vw, 3.5rem);
+        --page-bottom-space: var(--page-gutter);
         padding: var(--page-gutter);
         gap: 1.4rem;
     }
