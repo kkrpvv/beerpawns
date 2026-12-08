@@ -183,13 +183,13 @@ export default function TournamentDetail() {
                                                 </div>
                                                 <div className="actions">
                                                     <Button onClick={() => setModal({ type: 'result', game: g })}>
-                                                        Внести результат
+                                                        Завершить
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
                                                         onClick={() => setModal({ type: 'cancel', game: g })}
                                                     >
-                                                        Отменить запуск
+                                                        Отменить партию
                                                     </Button>
                                                 </div>
                                             </>
@@ -323,9 +323,9 @@ export default function TournamentDetail() {
             )}
             {modal?.type === 'cancel' && (
                 <Confirm
-                    title="Отменить запуск партии?"
+                    title="Отменить партию?"
                     description="Доска и оба игрока освободятся. Пара вернется в список оставшихся."
-                    label="Отменить запуск"
+                    label="Отменить партию"
                     close={close}
                     task={() => changeGame(modal.game, 'cancel')}
                 />
