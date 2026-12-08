@@ -1,17 +1,20 @@
-import { useRef, useState, type ReactNode, type Touch, type TouchEvent } from 'react'
+import { useRef, type ReactNode, type Touch, type TouchEvent } from 'react'
 
 type Tab<Key extends string> = readonly [key: Key, label: string]
 
 export function SwipeTabs<Key extends string>({
     label,
     tabs,
+    value,
+    onChange,
     children,
 }: {
     label: string
     tabs: readonly [Tab<Key>, ...Tab<Key>[]]
-    children: (tab: Key) => ReactNode
+    value: Key
+    onChange: (tab: Key) => void
+    children: ReactNode
 }) {
-    const [active, setActive] = useState(0)
     const start = useRef<Touch | null>(null)
 
     function handleStart({ touches }: TouchEvent<HTMLDivElement>) {
@@ -36,14 +39,16 @@ export function SwipeTabs<Key extends string>({
         // Avoid opening a list row when the swipe starts on its link.
         event.preventDefault()
         const step = dx < 0 ? 1 : -1
-        setActive((tab) => Math.min(tabs.length - 1, Math.max(0, tab + step)))
+        const index = tabs.findIndex(([key]) => key === value)
+        const next = tabs[index + step]
+        if (next) onChange(next[0])
     }
 
     return (
         <>
             <div className="segments" role="group" aria-label={label}>
-                {tabs.map(([key, title], index) => (
-                    <button key={key} aria-pressed={active === index} onClick={() => setActive(index)}>
+                {tabs.map(([key, title]) => (
+                    <button key={key} aria-pressed={value === key} onClick={() => onChange(key)}>
                         {title}
                     </button>
                 ))}
@@ -56,7 +61,7 @@ export function SwipeTabs<Key extends string>({
                     start.current = null
                 }}
             >
-                {children(tabs[active][0])}
+                {children}
             </div>
         </>
     )

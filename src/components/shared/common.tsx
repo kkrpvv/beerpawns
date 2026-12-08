@@ -53,12 +53,13 @@ export function Panel({ title, children }: { title?: string; children: ReactNode
         </Card>
     )
 }
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({ compact = false }: { compact?: boolean }) {
+    const text = 'Список пуст'
+    if (compact) return <p>{text}</p>
     return (
         <div className="empty">
             <ChessPawn aria-hidden="true" size={34} strokeWidth={1.4} />
-            <h3>{title}</h3>
-            {children && <p>{children}</p>}
+            <h3>{text}</h3>
         </div>
     )
 }

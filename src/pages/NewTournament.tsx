@@ -156,7 +156,7 @@ export function NewTournament() {
                             </label>
                         ))
                     ) : (
-                        <Empty title={search.trim() ? 'Игроки не найдены' : 'Пока нет игроков'} />
+                        <Empty />
                     )}
                     <small>Для турнира нужны хотя бы два игрока.</small>
                     <Button type="button" variant="muted" onClick={() => setAdding(true)}>

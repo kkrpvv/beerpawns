@@ -11,7 +11,7 @@ import {
 } from '@/db/actions'
 import { readyToFinish } from '@/domain/tournament'
 import { suggest } from '@/domain/schedule'
-import { Confirm, Header, Panel, TournamentStatusBadge, ErrorText } from '@/components/shared/common'
+import { Confirm, Empty, Header, Panel, TournamentStatusBadge, ErrorText } from '@/components/shared/common'
 import { useAction } from '@/hooks/useAction'
 import { Assignment, ResultSheet, scores } from '@/features/games/GameSheets'
 import { Standings } from '@/features/games/Standings'
@@ -49,6 +49,11 @@ export default function TournamentDetail() {
     const close = () => setModal(null)
     const table = <Standings tournament={t} games={games} player={player} />
     const staged = t.system !== 'round-robin'
+    const waiting = t.participants.filter(
+        (id) =>
+            !busy.has(id) &&
+            (!(staged || series.length) || remaining.some((g) => g.white === id || g.black === id)),
+    )
     const round = currentRound(games)
     const stage = games.filter((g) => g.round === round)
     const total =
@@ -65,7 +70,7 @@ export default function TournamentDetail() {
             : playoffDecision(series)?.winner
     const done = t.status === 'finished'
     const back = done
-        ? { to: '/history', label: 'Назад' }
+        ? { to: '/tournaments?tab=finished', label: 'Назад' }
         : { to: '/tournaments', label: 'Назад' }
     const pageSize = 12
     const boards = Array.from(
@@ -222,16 +227,7 @@ export default function TournamentDetail() {
                         )}
                     </section>
                     <Panel title="Ожидающие игроки">
-                        <p>
-                            {t.participants
-                                .filter(
-                                    (id) =>
-                                        !busy.has(id) &&
-                                        (!(staged || series.length) || remaining.some((g) => g.white === id || g.black === id)),
-                                )
-                                .map(player)
-                                .join(', ') || 'Нет ожидающих игроков.'}
-                        </p>
+                        {waiting.length ? <p>{waiting.map(player).join(', ')}</p> : <Empty compact />}
                     </Panel>
                 </>
             )}
@@ -305,7 +301,7 @@ export default function TournamentDetail() {
                         </div>
                     ))
                 ) : (
-                    <p>Завершенных партий пока нет.</p>
+                    <Empty compact />
                 )}
             </Panel>
             {modal?.type === 'assign' && (

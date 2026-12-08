@@ -21,6 +21,9 @@ export function Players() {
   const { players } = useClub()
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState(false)
+  const [tab, setTab] = useState<(typeof playerTabs)[number][0]>('active')
+  const archive = tab === 'archive'
+  const rows = filterPlayers(players, search, archive)
   return (
     <>
       <Header
@@ -34,24 +37,18 @@ export function Players() {
       />
       <Panel>
         <PlayerSearch value={search} onChange={setSearch} />
-        <SwipeTabs label="Фильтр игроков" tabs={playerTabs}>
-          {(tab) => {
-            const archive = tab === 'archive'
-            const rows = filterPlayers(players, search, archive)
-            return rows.length ? (
-              rows.map((p) => (
-                <Link className="list-row" key={p.id} to={'/players/' + encodeURIComponent(p.id)}>
-                  <PlayerRowContent name={p.name}>
-                    <ChevronRight size={17} aria-hidden="true" />
-                  </PlayerRowContent>
-                </Link>
-              ))
-            ) : (
-              <Empty
-                title={search ? 'Игроки не найдены' : archive ? 'Архив пуст' : 'Пока нет игроков'}
-              />
-            )
-          }}
+        <SwipeTabs label="Фильтр игроков" tabs={playerTabs} value={tab} onChange={setTab}>
+          {rows.length ? (
+            rows.map((p) => (
+              <Link className="list-row" key={p.id} to={'/players/' + encodeURIComponent(p.id)}>
+                <PlayerRowContent name={p.name}>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </PlayerRowContent>
+              </Link>
+            ))
+          ) : (
+            <Empty />
+          )}
         </SwipeTabs>
       </Panel>
       {adding && <PlayerForm close={() => setAdding(false)} />}
@@ -95,7 +92,7 @@ export function Profile() {
         {history.length ? (
           history.map((t) => <TournamentRow key={t.id} t={t} />)
         ) : (
-          <Empty title="Участий пока нет" />
+          <Empty />
         )}
       </Panel>
       {modal === 'edit' && (

@@ -155,7 +155,7 @@ small {
     right: 0;
     z-index: 5;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     background: var(--card);
     border-top: 1px solid var(--border);
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
@@ -244,43 +244,11 @@ main {
     flex-wrap: wrap;
 }
 
-.panel,
-.metric {
+.panel {
     border-radius: var(--radius);
     background: var(--card);
-}
-
-.panel {
     gap: var(--space);
     min-width: 0;
-}
-
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-}
-
-.metric {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: 10px 0px;
-}
-
-.metric svg,
-.metric span {
-    color: var(--muted-foreground);
-}
-
-.metric span {
-    font-size: 0.8rem;
-}
-
-.metric b {
-    font-size: clamp(1.55rem, 3vw, 2.15rem);
-    line-height: 1.15;
-    letter-spacing: -0.05em;
 }
 
 main:has(> .panel > .swipe-tab-content) {
@@ -338,11 +306,6 @@ main:has(> .panel > .swipe-tab-content) {
 .empty svg {
     margin-bottom: 8px;
     color: var(--muted-foreground);
-}
-
-.empty p {
-    max-width: 34ch;
-    font-size: 0.92rem;
 }
 
 .badge {
@@ -821,24 +784,6 @@ progress::-webkit-progress-value {
         --page-bottom-space: var(--page-gutter);
         padding: var(--page-gutter);
         gap: 1.4rem;
-    }
-
-    .metrics {
-        gap: var(--space);
-    }
-
-    .metric {
-        grid-template-columns: 1fr auto;
-    }
-
-    .metric svg {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .metric span {
-        grid-row: 1;
-        font-size: 0.92rem;
     }
 
     .board-grid {

@@ -87,8 +87,8 @@ function Shell() {
                         <Suspense fallback={<p role="status">Открываем экран…</p>}>
                             <Routes>
                                 <Route path="/" element={<Navigate to="/tournaments" replace />} />
-                                <Route path="/tournaments" element={<Tournaments key="current" />} />
-                                <Route path="/history" element={<Tournaments key="history" history />} />
+                                <Route path="/tournaments" element={<Tournaments />} />
+                                <Route path="/history" element={<Navigate to="/tournaments?tab=finished" replace />} />
                                 <Route path="/tournaments/new" element={<NewTournament />} />
                                 <Route path="/tournaments/:id" element={<TournamentDetail />} />
                                 <Route path="/players" element={<Players />} />

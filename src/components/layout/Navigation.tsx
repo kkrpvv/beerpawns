@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Trophy, UsersRound, History, Settings2 } from 'lucide-react'
+import { Trophy, UsersRound, Settings2 } from 'lucide-react'
 
 const items = [
   {
@@ -15,14 +15,6 @@ const items = [
     Icon: UsersRound,
     silhouette:
       'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.1 0-7 2.5-7 5.5V21h14v-2.5c0-3-2.9-5.5-7-5.5Zm8-9a3.5 3.5 0 0 0-2 .6 6 6 0 0 1 0 6 3.5 3.5 0 1 0 2-6.6Zm0 9h-.3a7.3 7.3 0 0 1 1.3 4v4h4v-3.5c0-2.5-2-4.5-5-4.5Z',
-  },
-  {
-    to: '/history',
-    title: 'История',
-    Icon: History,
-    silhouette:
-      'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z' +
-      'M12 5.9a1.1 1.1 0 0 1 1.1 1.1v3.8q0 .59 .49 .92l3.02 2.02a1.1 1.1 0 0 1-1.22 1.83l-4-2.67A1.1 1.1 0 0 1 10.9 12V7A1.1 1.1 0 0 1 12 5.9Z',
   },
   {
     to: '/settings',
