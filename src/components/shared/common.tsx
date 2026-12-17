@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ChevronRight, ChessPawn, X } from 'lucide-react'
@@ -80,6 +80,40 @@ export function Sheet({
     close: () => void
     children: ReactNode
 }) {
+    const sheet = useRef<HTMLDivElement>(null)
+    useLayoutEffect(() => {
+        const viewport = window.visualViewport
+        const root = document.getElementById('root')
+        if (!viewport || !root || !window.matchMedia('(width < 700px)').matches) return
+        const scrollY = window.scrollY
+        const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+        const originalColor = theme?.content
+        if (theme) theme.content = '#858585'
+        root.style.setProperty('--page-offset', -scrollY + 'px')
+        root.classList.add('sheet-open')
+        const update = () => {
+            const node = sheet.current
+            if (!node) return
+            const hidden = Math.max(document.documentElement.clientHeight, window.innerHeight) - viewport.height
+            const keyboard = viewport.scale === 1 && (hidden > 100 || viewport.offsetTop > 100)
+            root.style.height = keyboard ? viewport.offsetTop + viewport.height + 'px' : ''
+            node.toggleAttribute('data-keyboard', keyboard)
+            node.style.setProperty('--visible-height', viewport.height + 'px')
+            node.style.setProperty('--keyboard-offset', Math.max(0, hidden - viewport.offsetTop) + 'px')
+        }
+        update()
+        viewport.addEventListener('resize', update)
+        viewport.addEventListener('scroll', update)
+        return () => {
+            viewport.removeEventListener('resize', update)
+            viewport.removeEventListener('scroll', update)
+            if (theme && originalColor !== undefined) theme.content = originalColor
+            root.classList.remove('sheet-open')
+            root.style.removeProperty('--page-offset')
+            root.style.removeProperty('height')
+            window.scrollTo(0, scrollY)
+        }
+    }, [])
     return (
         <Dialog.Root
             open
@@ -89,18 +123,32 @@ export function Sheet({
         >
             <Dialog.Portal>
                 <Dialog.Overlay className="overlay" />
-                <Dialog.Content className="sheet" aria-describedby={undefined}>
-                    <div className="line">
-                        <Dialog.Title asChild>
-                            <h2>{title}</h2>
-                        </Dialog.Title>
-                        <Dialog.Close asChild>
-                            <Button type="button" variant="ghost" aria-label="Закрыть">
-                                <X />
-                            </Button>
-                        </Dialog.Close>
+                <Dialog.Content
+                    ref={sheet}
+                    className="sheet"
+                    aria-describedby={undefined}
+                    onFocusCapture={({ target }) => {
+                        if (!(target instanceof HTMLInputElement) || target.type === 'checkbox' ||
+                            !window.matchMedia('(display-mode: standalone) and (width < 700px)').matches ||
+                            !CSS.supports('-webkit-touch-callout', 'none')) return
+                        // Keep WebKit from panning the page to the field before the sheet moves.
+                        target.style.transform = 'translateY(-200vh)'
+                        requestAnimationFrame(() => target.style.removeProperty('transform'))
+                    }}
+                >
+                    <div className="sheet-body">
+                        <div className="line">
+                            <Dialog.Title asChild>
+                                <h2>{title}</h2>
+                            </Dialog.Title>
+                            <Dialog.Close asChild>
+                                <Button type="button" variant="ghost" aria-label="Закрыть">
+                                    <X />
+                                </Button>
+                            </Dialog.Close>
+                        </div>
+                        {children}
                     </div>
-                    {children}
                 </Dialog.Content>
             </Dialog.Portal>
         </Dialog.Root>

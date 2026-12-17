@@ -7,7 +7,7 @@ import { SwipeTabs } from '@/components/shared/swipe-tabs'
 
 const tournamentTabs = [
     ['all', 'Все'],
-    ['finished', 'Завершённые'],
+    ['finished', 'Завершенные'],
     ['archive', 'Архив'],
 ] as const
 

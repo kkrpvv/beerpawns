@@ -80,7 +80,7 @@ export function Profile() {
         <div className="actions">
           <Button variant="muted" onClick={() => setModal('edit')}>
             <Pencil />
-            Изменить имя
+            Переименовать
           </Button>
           <Button variant="ghost" onClick={() => setModal('archive')}>
             {p.archived ? <Undo2 /> : <Archive />}

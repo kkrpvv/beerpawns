@@ -703,15 +703,62 @@ progress::-webkit-progress-value {
     position: fixed;
     z-index: 21;
     inset: auto 0 0;
+}
+
+.sheet-body {
     max-height: 90dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--card);
     border-radius: var(--radius) var(--radius) 0 0;
     padding: var(--panel-space);
-    padding-bottom: calc(var(--panel-space) + env(safe-area-inset-bottom));
+    padding-bottom: var(--sheet-bottom, calc(var(--panel-space) + env(safe-area-inset-bottom)));
     display: grid;
     gap: var(--space);
+}
+
+.sheet-open {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    background: var(--background);
+}
+
+.sheet-open > .shell {
+    position: relative;
+    top: var(--page-offset);
+}
+
+.sheet-open ~ .overlay {
+    inset: -100vh 0 0;
+}
+
+@media (width < 700px) {
+    .sheet-open .navigation {
+        visibility: hidden;
+    }
+
+    .sheet::after {
+        content: '';
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 100vh;
+        background: var(--card);
+        pointer-events: none;
+    }
+
+    .sheet[data-keyboard] {
+        --sheet-bottom: 12px;
+        bottom: var(--keyboard-offset);
+    }
+
+    .sheet[data-keyboard] .sheet-body {
+        max-height: calc(var(--visible-height) - env(safe-area-inset-top) - 12px);
+    }
+
+    .sheet-body:has([data-slot='input']:focus) {
+        padding-bottom: 12px;
+    }
 }
 
 .error {
@@ -800,6 +847,9 @@ progress::-webkit-progress-value {
         inset: 50% auto auto 50%;
         transform: translate(-50%, -50%);
         width: min(92vw, 480px);
+    }
+
+    .sheet-body {
         border-radius: var(--radius);
         padding: 1.5rem;
     }
