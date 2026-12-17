@@ -749,7 +749,7 @@ progress::-webkit-progress-value {
 
     .sheet[data-keyboard] {
         --sheet-bottom: 12px;
-        bottom: var(--keyboard-offset);
+        transform: translateY(calc(-1 * var(--keyboard-offset)));
     }
 
     .sheet[data-keyboard] .sheet-body {
@@ -758,6 +758,17 @@ progress::-webkit-progress-value {
 
     .sheet-body:has([data-slot='input']:focus) {
         padding-bottom: 12px;
+    }
+}
+
+@media (width < 700px) and (prefers-reduced-motion: no-preference) {
+    .sheet {
+        --keyboard-motion: 260ms cubic-bezier(0.32, 0.72, 0, 1);
+        transition: transform var(--keyboard-motion);
+    }
+
+    .sheet-body {
+        transition: padding-bottom var(--keyboard-motion);
     }
 }
 
