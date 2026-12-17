@@ -48,7 +48,7 @@ export default function TournamentDetail() {
     const names = new Map(players.map((p) => [p.id, p.name]))
     const player = (id: string) => names.get(id) ?? 'Игрок'
     const close = () => setModal(null)
-    const table = <Standings tournament={t} games={games} player={player} />
+    const standingsProps = { tournament: t, games, player }
     const staged = t.system !== 'round-robin'
     const waiting = t.participants.filter(
         (id) =>
@@ -244,7 +244,9 @@ export default function TournamentDetail() {
                 </>
             )}
             {staged && <Rounds t={t} games={games} player={player} />}
-            <Panel title={done ? 'Итоговая таблица' : 'Турнирная таблица'}>{table}</Panel>
+            <Panel>
+                <Standings {...standingsProps} title={done ? 'Итоговая таблица' : 'Турнирная таблица'} />
+            </Panel>
             {series.length > 0 && (
                 <Panel title="Плей-офф за 1-е место">
                     {series.map((g) => (
@@ -383,7 +385,7 @@ export default function TournamentDetail() {
                     description={
                         <>
                             <p>Все результаты внесены. Турнир сохранится в истории с этой итоговой таблицей.</p>
-                            {table}
+                            <Standings {...standingsProps} />
                         </>
                     }
                     label="Подтвердить завершение"

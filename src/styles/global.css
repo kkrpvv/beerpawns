@@ -79,15 +79,10 @@ button:not(.select-trigger),
     justify-content: center;
     height: var(--button-height);
     min-width: 44px;
-    /* Оптически поднимаем подпись на 1 px, сохраняя центр иконки. */
-    padding: 0 16px 2px;
+    padding: 0 16px;
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
-}
-
-[data-slot='button'] > svg {
-    margin-top: 2px;
 }
 
 /* Расширяем область нажатия до 44 px без изменения размеров кнопки. */
