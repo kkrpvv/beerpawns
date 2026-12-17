@@ -7,8 +7,8 @@ import { SwipeTabs } from '@/components/shared/swipe-tabs'
 
 const tournamentTabs = [
     ['all', 'Все'],
-    ['active', 'В процессе'],
     ['finished', 'Завершённые'],
+    ['archive', 'Архив'],
 ] as const
 
 const statusOrder = { active: 0, draft: 1, finished: 2 }
@@ -19,7 +19,7 @@ export function Tournaments() {
     const requestedTab = params.get('tab')
     const filter = tournamentTabs.find(([key]) => key === requestedTab)?.[0] ?? 'all'
     const visible = tournaments
-        .filter((t) => filter === 'all' || t.status === filter)
+        .filter((t) => filter === 'archive' ? t.archived : !t.archived && (filter === 'all' || t.status === filter))
         .sort(
             (a, b) =>
                 statusOrder[a.status] - statusOrder[b.status] ||

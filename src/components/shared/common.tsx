@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ChevronRight, ChessPawn, X } from 'lucide-react'
@@ -16,7 +16,8 @@ const tournamentBadges = {
     finished: { label: 'Завершен', tone: 'neutral' },
 } as const
 
-export function TournamentStatusBadge({ status }: { status: Tournament['status'] }) {
+export function TournamentStatusBadge({ status, archived }: Pick<Tournament, 'status' | 'archived'>) {
+    if (archived) return <span className="badge" data-tone="archived">В архиве</span>
     const { label, tone } = tournamentBadges[status]
     return <span className="badge" data-tone={tone}>{label}</span>
 }
@@ -94,7 +95,7 @@ export function Sheet({
                             <h2>{title}</h2>
                         </Dialog.Title>
                         <Dialog.Close asChild>
-                            <Button type="button" variant="ghost" size="icon" aria-label="Закрыть">
+                            <Button type="button" variant="ghost" aria-label="Закрыть">
                                 <X />
                             </Button>
                         </Dialog.Close>
@@ -148,11 +149,30 @@ export function PlayerForm({
     save?: (value: string) => Promise<unknown>
     close: (id?: string) => void
 }) {
+    return (
+        <NameForm
+            title={save ? 'Изменить имя' : 'Новый игрок'}
+            label="Имя или псевдоним"
+            message="Игрок сохранен"
+            initial={initial}
+            save={save ?? addPlayer}
+            close={close}
+        />
+    )
+}
+
+export function NameForm({ title, label, message, initial, save, close }: {
+    title: string
+    label: string
+    message: string
+    initial: string
+    save: (value: string) => Promise<unknown>
+    close: (id?: string) => void
+}) {
     const [value, setValue] = useState(initial)
-    const inputId = useId()
     const action = useAction()
     return (
-        <Sheet title={save ? 'Изменить имя' : 'Новый игрок'} close={() => close()}>
+        <Sheet title={title} close={() => close()}>
             <form
                 className="stack"
                 onSubmit={async (e) => {
@@ -160,16 +180,15 @@ export function PlayerForm({
                     let id: string | undefined
                     if (
                         await action.run(async () => {
-                            if (save) await save(value)
-                            else id = await addPlayer(value)
-                        }, 'Игрок сохранен')
+                            const saved = await save(value)
+                            if (typeof saved === 'string') id = saved
+                        }, message)
                     )
                         close(id)
                 }}
             >
-                <label htmlFor={inputId}>Имя или псевдоним</label>
                 <Input
-                    id={inputId}
+                    aria-label={label}
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     required
@@ -190,7 +209,7 @@ export function TournamentRow({ t }: { t: Tournament }) {
                     {displayDate(t.date)} · Участников {t.participants.length}
                 </small>
             </div>
-            <TournamentStatusBadge status={t.status} />
+            <TournamentStatusBadge status={t.status} archived={t.archived} />
             <ChevronRight size={17} />
         </Link>
     )

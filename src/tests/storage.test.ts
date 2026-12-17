@@ -8,6 +8,7 @@ import {
     changeGame,
     createTournament,
     editPlayer,
+    editTournament,
     finishTournament,
 } from '@/db/actions'
 import { type Backup, exportBackup, restoreBackup, validateBackup } from '@/db/backup'
@@ -89,8 +90,41 @@ it('архивирует без потери истории и проверяе�
     await expect(createTournament(draft)).resolves.toBeTruthy()
 })
 
+it('переименовывает турнир и сохраняет архив, статус и партии при переносе', async () => {
+    const { id, games, draft } = await fixture(2)
+    const draftId = await createTournament(draft)
+    await editTournament(draftId, { archived: true })
+    await expect(beginTournament(draftId)).rejects.toThrow(/архива/)
+    await expect(editTournament(id, { name: '  ' })).rejects.toThrow(/название/)
+    await editTournament(id, { name: '  Кубок  ' })
+    await assign(id, games[0].id, 1, false)
+    await expect(editTournament(id, { archived: true })).rejects.toThrow(/освободите/)
+    const active = (await db.games.get(games[0].id))!
+    await changeGame(active, 'white')
+    await finishTournament(id)
+    await editTournament(id, { archived: true })
+    const copy = await exportBackup()
+    expect(copy.formatVersion).toBe(4)
+    await expect(restoreBackup({ ...copy, formatVersion: 3 })).rejects.toThrow(/формат/)
+    await restoreBackup(copy)
+    expect(await db.tournaments.get(id)).toMatchObject({ name: 'Кубок', archived: true, status: 'finished' })
+    await editTournament(id, { archived: false })
+    expect(await db.tournaments.get(id)).toMatchObject({ archived: false, status: 'finished' })
+    expect((await exportBackup()).games).toEqual(copy.games)
+})
+
+it('при одновременном запуске партии и архивировании выполняет только одно действие', async () => {
+    const { id, games } = await fixture(2)
+    const results = await Promise.allSettled([
+        editTournament(id, { archived: true }),
+        assign(id, games[0].id, 1, false),
+    ])
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1)
+    validateBackup(await exportBackup())
+})
+
 const corruptions: [string, (data: Backup) => unknown][] = [
-    ['версия', (data) => ({ ...data, formatVersion: 4 })],
+    ['версия', (data) => ({ ...data, formatVersion: 5 })],
     ['тип поля', (data) => ({ ...data, players: [{ ...data.players[0], archived: 'false' }] })],
     ['обязательные поля', (data) => ({ ...data, tournaments: [{}] })],
     ['дубли ID', (data) => ({ ...data, players: [...data.players, data.players[0]] })],

@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { ChevronRight, Flag, Grid2X2, Play, Pencil } from 'lucide-react'
+import { Archive, ChevronRight, Flag, Grid2X2, Play, Pencil, Undo2 } from 'lucide-react'
 import { useClub } from '@/app/data'
 import {
     advanceRound,
     beginFirstPlacePlayoff,
     beginTournament,
     changeGame,
+    editTournament,
     finishTournament,
 } from '@/db/actions'
 import { readyToFinish } from '@/domain/tournament'
 import { suggest } from '@/domain/schedule'
-import { Confirm, Empty, Header, Panel, TournamentStatusBadge, ErrorText } from '@/components/shared/common'
+import { Confirm, Empty, Header, NameForm, Panel, TournamentStatusBadge, ErrorText } from '@/components/shared/common'
 import { useAction } from '@/hooks/useAction'
 import { Assignment, ResultSheet, scores } from '@/features/games/GameSheets'
 import { Standings } from '@/features/games/Standings'
@@ -25,7 +26,7 @@ import { systemNames, type Game } from '@/domain/models'
 type Modal =
     | { type: 'assign'; board: number }
     | { type: 'result' | 'cancel'; game: Game }
-    | { type: 'finish' | 'playoff' }
+    | { type: 'finish' | 'playoff' | 'rename' | 'archive' }
 export default function TournamentDetail() {
     const { id } = useParams()
     const { tournaments, games: all, players } = useClub()
@@ -69,9 +70,9 @@ export default function TournamentDetail() {
             ? winner(stage.find((g) => winner(g)))
             : playoffDecision(series)?.winner
     const done = t.status === 'finished'
-    const back = done
-        ? { to: '/tournaments?tab=finished', label: 'Назад' }
-        : { to: '/tournaments', label: 'Назад' }
+    const active = !t.archived && t.status === 'active'
+    const tab = t.archived ? '?tab=archive' : done ? '?tab=finished' : ''
+    const back = { to: '/tournaments' + tab, label: 'Назад' }
     const pageSize = 12
     const boards = Array.from(
         { length: Math.min(pageSize, t.boards - boardPage * pageSize) },
@@ -88,12 +89,23 @@ export default function TournamentDetail() {
     }
     return (
         <>
-            <Header title={t.name} back={back} />
+            <Header
+                title={t.name}
+                back={back}
+                action={<TournamentStatusBadge status={t.status} archived={t.archived} />}
+            />
+            <div className="actions">
+                <Button variant="muted" onClick={() => setModal({ type: 'rename' })}>
+                    <Pencil />
+                    Переименовать
+                </Button>
+                <Button variant="ghost" onClick={() => setModal({ type: 'archive' })}>
+                    {t.archived ? <Undo2 /> : <Archive />}
+                    {t.archived ? 'Восстановить' : 'Архивировать'}
+                </Button>
+            </div>
             <Panel>
-                <div className="line">
-                    <h2>{displayDate(t.date)}</h2>
-                    <TournamentStatusBadge status={t.status} />
-                </div>
+                <h2>{displayDate(t.date)}</h2>
                 <p>
                     {systemNames[t.system]} система · Участников: {t.participants.length} · Досок: {t.boards}
                 </p>
@@ -120,7 +132,7 @@ export default function TournamentDetail() {
                         {total - progress}
                     </small>
                 </div>
-                {t.status === 'draft' && (
+                {!t.archived && t.status === 'draft' && (
                     <Button
                         onClick={() => void action.run(() => beginTournament(t.id), 'Турнир начат')}
                         disabled={action.busy}
@@ -129,7 +141,7 @@ export default function TournamentDetail() {
                         Начать турнир
                     </Button>
                 )}
-                {t.status === 'active' && staged && round < roundCount(t) && readyToFinish(games) && (
+                {active && staged && round < roundCount(t) && readyToFinish(games) && (
                     <Button
                         disabled={action.busy}
                         onClick={() => void action.run(() => advanceRound(t.id, round), 'Пары сформированы')}
@@ -137,13 +149,13 @@ export default function TournamentDetail() {
                         Сформировать следующий тур
                     </Button>
                 )}
-                {t.status === 'active' && isComplete(t, games) && (
+                {active && isComplete(t, games) && (
                     <Button onClick={() => setModal({ type: 'finish' })}>
                         <Flag />
                         Завершить турнир
                     </Button>
                 )}
-                {t.status === 'active' && playoffPair.length > 0 && (
+                {active && playoffPair.length > 0 && (
                     <Button onClick={() => setModal({ type: 'playoff' })}>
                         <Play />
                         Начать плей-офф за 1-е место
@@ -151,7 +163,7 @@ export default function TournamentDetail() {
                 )}
                 <ErrorText text={action.error} />
             </Panel>
-            {t.status === 'active' && (
+            {active && (
                 <>
                     <section>
                         <h2 className="section-title">Шахматные доски</h2>
@@ -248,8 +260,8 @@ export default function TournamentDetail() {
                                     <b>{scores[g.result]}</b>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
                                         aria-label="Исправить результат партии плей-офф"
+                                        disabled={t.archived}
                                         onClick={() => setModal({ type: 'result', game: g })}
                                     >
                                         <Pencil />
@@ -292,8 +304,8 @@ export default function TournamentDetail() {
                             <b>{scores[g.result!]}</b>
                             <Button
                                 variant="ghost"
-                                size="icon"
                                 aria-label="Исправить результат"
+                                disabled={t.archived}
                                 onClick={() => setModal({ type: 'result', game: g })}
                             >
                                 <Pencil />
@@ -304,6 +316,27 @@ export default function TournamentDetail() {
                     <Empty compact />
                 )}
             </Panel>
+            {modal?.type === 'rename' && (
+                <NameForm
+                    title="Изменить название"
+                    label="Название турнира"
+                    message="Название сохранено"
+                    initial={t.name}
+                    save={(name) => editTournament(t.id, { name })}
+                    close={close}
+                />
+            )}
+            {modal?.type === 'archive' && (
+                <Confirm
+                    title={t.archived ? 'Восстановить турнир?' : 'Архивировать турнир?'}
+                    description={t.archived
+                        ? 'Турнир вернётся в общий список с прежним статусом.'
+                        : 'Турнир переместится во вкладку «Архив». Все партии и результаты сохранятся.'}
+                    label={t.archived ? 'Восстановить' : 'Архивировать'}
+                    close={close}
+                    task={() => editTournament(t.id, { archived: !t.archived })}
+                />
+            )}
             {modal?.type === 'assign' && (
                 <Assignment
                     board={modal.board}

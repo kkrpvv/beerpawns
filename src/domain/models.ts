@@ -22,6 +22,7 @@ const draftSchema = z.object({
 })
 export const tournamentSchema = draftSchema.extend({
     id,
+    archived: z.boolean().optional(),
     status: z.enum(['draft', 'active', 'finished']),
     createdAt: instant,
     startedAt: instant.nullable(),

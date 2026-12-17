@@ -57,18 +57,42 @@ export async function createTournament(input: Draft) {
     })
 }
 
+export async function editTournament(id: string, change: { name: string } | { archived: boolean }) {
+    return db.transaction('rw', db.tournaments, db.games, async () => {
+        const tournament = await db.tournaments.get(id)
+        requireRule(tournament, 'Турнир не найден.')
+        if ('name' in change) {
+            const name = change.name.trim()
+            requireRule(name, 'Введите название турнира.')
+            await db.tournaments.update(id, { name })
+            return
+        }
+        if (change.archived) {
+            const running = await db.games.where({ tournamentId: id }).filter((g) => g.status === 'active').first()
+            requireRule(!running, 'Сначала внесите результаты текущих партий или освободите доски.')
+        }
+        await db.tournaments.update(id, { archived: change.archived })
+    })
+}
+
+async function playableTournament(id: string) {
+    const tournament = await db.tournaments.get(id)
+    requireRule(tournament, 'Турнир не найден.')
+    requireRule(!tournament.archived, 'Сначала восстановите турнир из архива.')
+    return tournament
+}
+
 export async function beginTournament(id: string) {
     return db.transaction('rw', db.tournaments, async () => {
-        const t = await db.tournaments.get(id)
-        requireRule(t?.status === 'draft', 'Начать можно только черновик.')
+        const t = await playableTournament(id)
+        requireRule(t.status === 'draft', 'Начать можно только черновик.')
         await db.tournaments.update(id, { status: 'active', startedAt: now() })
     })
 }
 
 export async function assign(id: string, gameId: string, board: number, swap: boolean) {
     return db.transaction('rw', db.tournaments, db.games, async () => {
-        const t = await db.tournaments.get(id)
-        requireRule(t, 'Турнир не найден.')
+        const t = await playableTournament(id)
         const games = await db.games.where({ tournamentId: id }).toArray()
         const game = startGame(t, games, gameId, board, swap, now())
         const active = await db.games.where({ status: 'active' }).toArray()
@@ -93,8 +117,7 @@ export async function changeGame(expected: Game, result: Result | 'cancel') {
             'Состояние партии изменилось. Откройте ее снова.',
         )
         const updated = result === 'cancel' ? cancelGame(game) : recordResult(game, result, now())
-        const t = await db.tournaments.get(game.tournamentId)
-        requireRule(t, 'Турнир не найден.')
+        const t = await playableTournament(game.tournamentId)
         if (t.playoffForFirst && result !== 'cancel' && result !== game.result) {
             const games = (await db.games.where({ tournamentId: t.id }).toArray()).map(
                 (entry) => (entry.id === game.id ? updated : entry),
@@ -176,8 +199,7 @@ export async function changeGame(expected: Game, result: Result | 'cancel') {
 
 export async function beginFirstPlacePlayoff(id: string) {
     return db.transaction('rw', db.tournaments, db.games, async () => {
-        const tournament = await db.tournaments.get(id)
-        requireRule(tournament, 'Турнир не найден.')
+        const tournament = await playableTournament(id)
         const games = await db.games.where({ tournamentId: id }).toArray()
         await db.games.add(firstPlayoffGame(tournament, games))
     })
@@ -185,9 +207,9 @@ export async function beginFirstPlacePlayoff(id: string) {
 
 export async function advanceRound(id: string, expectedRound: number) {
     return db.transaction('rw', db.games, db.tournaments, async () => {
-        const t = await db.tournaments.get(id)
+        const t = await playableTournament(id)
         requireRule(
-            t?.status === 'active' && t.system !== 'round-robin',
+            t.status === 'active' && t.system !== 'round-robin',
             'Турнир недоступен для жеребьевки.',
         )
         const games = await db.games.where({ tournamentId: id }).toArray()
@@ -197,10 +219,10 @@ export async function advanceRound(id: string, expectedRound: number) {
 }
 export async function finishTournament(id: string) {
     return db.transaction('rw', db.games, db.tournaments, async () => {
-        const t = await db.tournaments.get(id)
+        const t = await playableTournament(id)
         const games = await db.games.where({ tournamentId: id }).toArray()
         requireRule(
-            t?.status === 'active' && isComplete(t, games),
+            t.status === 'active' && isComplete(t, games),
             'Для завершения внесите результаты всех партий.',
         )
         await db.tournaments.update(id, { status: 'finished', finishedAt: now() })

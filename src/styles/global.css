@@ -22,6 +22,7 @@
     --space: 1rem;
     --spacing: 0.25rem;
     --field-height: 42px;
+    --button-height: 42px;
     --panel-space: clamp(1rem, 3vw, 1.5rem);
     --font-ui: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color-scheme: light;
@@ -70,20 +71,36 @@ button:disabled {
     outline-offset: 3px;
 }
 
-button,
-[data-slot='button'],
+button:not(.select-trigger),
+[data-slot='button'] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--button-height);
+    min-width: 44px;
+    /* Оптически поднимаем подпись на 1 px, сохраняя центр иконки. */
+    padding: 0 16px 2px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+[data-slot='button'] > svg {
+    margin-top: 2px;
+}
+
+/* Расширяем область нажатия до 44 px без изменения размеров кнопки. */
+button:not(.select-trigger)::before,
+[data-slot='button']::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--button-height) - 44px) / 2) 0;
+}
+
 summary {
     min-height: 42px;
     min-width: 42px;
-}
-
-[data-slot='button'][data-size='default'] {
-    padding-block-end: 1px;
-}
-
-[data-slot='button'][data-size='default'] > svg {
-    /* Keep the icon centered while the extra bottom padding raises the label. */
-    margin-block-start: 1px;
 }
 
 a {
@@ -242,6 +259,7 @@ main {
 
 .actions {
     flex-wrap: wrap;
+    row-gap: 20px;
 }
 
 .panel {
@@ -278,15 +296,8 @@ main:has(> .panel > .swipe-tab-content) {
 }
 
 .segments button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     border-radius: var(--radius);
-    padding: 0 16px;
-    font-size: 0.85rem;
     color: var(--muted-foreground);
-    font-weight: 500;
-    line-height: 1.2;
 }
 
 .segments button[aria-pressed='true'] {
@@ -800,10 +811,6 @@ progress::-webkit-progress-value {
 }
 
 @media (max-width: 359px) {
-    .segments button {
-        padding-inline: 7px;
-    }
-
     .form-grid {
         grid-template-columns: 1fr;
     }

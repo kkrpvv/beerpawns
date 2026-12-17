@@ -11,7 +11,7 @@ import { isComplete } from '@/domain/formats'
 import { validateSchedule } from '@/domain/validateSchedule'
 
 const schema = z.object({
-    formatVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    formatVersion: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     exportedAt: z.iso.datetime(),
     players: z.array(playerSchema),
     tournaments: z.array(tournamentSchema),
@@ -33,9 +33,13 @@ export function validateBackup(input: unknown): Backup {
         'Для этого турнира требуется формат копии 2.',
     )
     requireRule(
-        data.formatVersion === 3 ||
+        data.formatVersion >= 3 ||
             (data.tournaments.every((t) => !t.playoffForFirst) && data.games.every((g) => !g.playoffGame)),
         'Для плей-офф за первое место требуется формат копии 3.',
+    )
+    requireRule(
+        data.formatVersion >= 4 || data.tournaments.every((t) => !t.archived),
+        'Для архивных турниров требуется формат копии 4.',
     )
     for (const table of [data.players, data.tournaments, data.games])
         unique(table.map((row) => row.id))
@@ -86,7 +90,7 @@ export function validateBackup(input: unknown): Backup {
             )
             if (g.status === 'active') {
                 requireRule(
-                    t.status === 'active' && !g.result && !g.finishedAt,
+                    !t.archived && t.status === 'active' && !g.result && !g.finishedAt,
                     'Некорректная активная партия.',
                 )
                 busyPlayers.push(g.white, g.black)
@@ -115,7 +119,9 @@ export function validateBackup(input: unknown): Backup {
 export async function exportBackup(database: ClubDatabase = db): Promise<Backup> {
     const data = await readClub(database)
     return {
-        formatVersion: data.tournaments.some((tournament) => tournament.playoffForFirst) ? 3 : 2,
+        formatVersion: data.tournaments.some((t) => t.archived)
+            ? 4
+            : data.tournaments.some((t) => t.playoffForFirst) ? 3 : 2,
         exportedAt: new Date().toISOString(),
         settings: [],
         ...data,
